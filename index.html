@@ -1,0 +1,1770 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Home CrossFit: guided week with timers</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Training">
+<meta name="theme-color" content="#1a1a2e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f0f2f5; color: #1a1a2e; min-height: 100vh; }
+  .container { max-width: 760px; margin: 0 auto; padding: 16px; }
+  .header { text-align: center; padding: 14px 0 10px; }
+  .header h1 { font-size: 24px; font-weight: 800; }
+  .header p { font-size: 13px; color: #666; margin-top: 4px; }
+  .days { display: flex; gap: 6px; margin-bottom: 12px; }
+  .day { flex: 1; padding: 10px 4px; border: none; border-radius: 10px; background: #dfe3ea; cursor: pointer; font-weight: 700; font-size: 13px; color: #444; text-align: center; }
+  .day small { display: block; font-weight: 500; font-size: 11px; opacity: .8; margin-top: 2px; }
+  .day.active { background: #ffd700; color: #1a1a2e; }
+  .status-bar { background: #1a1a2e; color: #fff; padding: 12px 16px; border-radius: 12px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .status-bar .name { font-weight: 700; font-size: 15px; }
+  .status-bar .timer { font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums; color: #ffd700; }
+  .btn { background: #ffd700; color: #1a1a2e; border: none; padding: 9px 16px; border-radius: 8px; font-weight: 700; font-size: 14px; cursor: pointer; }
+  .btn.dark { background: #1a1a2e; color: #fff; }
+  .btn.ghost { background: #eef0f4; color: #1a1a2e; }
+  .btn.green { background: #27ae60; color: #fff; }
+  .btn:disabled { opacity: .4; cursor: default; }
+  .tabs { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
+  .tab { flex: 1; min-width: 80px; padding: 9px 8px; border: 2px solid #ddd; border-radius: 10px; background: #fff; cursor: pointer; font-size: 13px; font-weight: 700; color: #666; text-align: center; }
+  .tab.active { border-color: #1a1a2e; background: #1a1a2e; color: #fff; }
+  .tab.done { border-color: #27ae60; }
+  .tab.done:not(.active) { background: #e8f7ee; color: #1e8449; }
+  .card { background: #fff; border-radius: 12px; padding: 18px; box-shadow: 0 1px 3px rgba(0,0,0,.1); margin-bottom: 12px; }
+  .card h2 { font-size: 18px; margin-bottom: 4px; }
+  .sub { font-size: 13px; color: #777; margin-bottom: 12px; }
+  .big { font-size: 64px; font-weight: 800; text-align: center; font-variant-numeric: tabular-nums; margin: 6px 0; }
+  .big.warn { color: #e74c3c; }
+  .now { text-align: center; font-size: 18px; font-weight: 700; }
+  .nowd { text-align: center; font-size: 13px; color: #777; margin-top: 3px; min-height: 18px; }
+  .controls { display: flex; gap: 8px; justify-content: center; margin: 14px 0 6px; flex-wrap: wrap; }
+  .row { display: flex; align-items: center; justify-content: space-between; padding: 10px 6px; border-bottom: 1px solid #eee; gap: 10px; }
+  .row:last-child { border-bottom: none; }
+  .row.cur { background: #fff8d6; border-radius: 8px; }
+  .row.fin { opacity: .45; }
+  .row .l { display: flex; gap: 10px; align-items: center; }
+  .num { width: 26px; height: 26px; border-radius: 50%; background: #f0f2f5; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; flex-shrink: 0; }
+  .row.cur .num { background: #1a1a2e; color: #fff; }
+  .row.fin .num { background: #27ae60; color: #fff; }
+  .mn { font-size: 14px; font-weight: 600; }
+  .md { font-size: 12px; color: #888; margin-top: 2px; }
+  .r { font-size: 14px; font-weight: 700; white-space: nowrap; }
+  .bar { height: 6px; background: #e6e8ec; border-radius: 3px; overflow: hidden; margin-top: 8px; }
+  .bar div { height: 100%; background: #ffd700; width: 0; transition: width .3s; }
+  .dots { display: flex; gap: 8px; justify-content: center; margin: 8px 0; flex-wrap: wrap; }
+  .dot { width: 34px; height: 34px; border-radius: 50%; background: #eef0f4; display: flex; align-items: center; justify-content: center; font-weight: 700; }
+  .dot.on { background: #27ae60; color: #fff; }
+  .cue { font-size: 13px; color: #555; background: #f7f8fa; border-radius: 8px; padding: 10px 12px; margin-top: 10px; line-height: 1.5; }
+  .cue b { color: #1a1a2e; }
+  input[type=number], input[type=text], textarea { border: 2px solid #ddd; border-radius: 8px; padding: 8px; font-size: 14px; font-family: inherit; }
+  input[type=number] { width: 90px; }
+  textarea { width: 100%; min-height: 60px; }
+  .chk { width: 22px; height: 22px; accent-color: #27ae60; }
+  .sumgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 10px 0; }
+  .sumbox { background: #f7f8fa; border-radius: 10px; padding: 12px; }
+  .sumbox .k { font-size: 11px; color: #888; text-transform: uppercase; font-weight: 700; }
+  .sumbox .v { font-size: 20px; font-weight: 800; margin-top: 3px; }
+  .hist { font-size: 13px; color: #555; margin-top: 10px; }
+  .hist div { padding: 4px 0; border-bottom: 1px dashed #e3e3e3; }
+  .small { font-size: 12px; color: #888; }
+  .copied { color: #27ae60; font-size: 13px; font-weight: 700; margin-left: 8px; }
+  .ed .ei { border: 2px solid #ddd; border-radius: 8px; padding: 7px 8px; font-size: 13px; font-family: inherit; background: #fff; }
+  .ed .w0 { width: 64px; } .ed .w1 { width: 110px; } .ed .w2 { flex: 1; min-width: 120px; } .ed .w3 { width: 100%; } .ed .bold { font-weight: 700; }
+  .ed textarea.ei { min-height: 50px; }
+  .ef { display: flex; gap: 6px; flex-wrap: wrap; flex: 1; align-items: center; }
+  .erow { display: flex; gap: 8px; align-items: center; padding: 6px 0; border-bottom: 1px solid #f0f0f0; }
+  .ea { display: flex; gap: 4px; }
+  .eb { border: none; background: #eef0f4; border-radius: 6px; width: 30px; height: 30px; cursor: pointer; font-weight: 700; }
+  .eb[data-a=del] { color: #c0392b; }
+  .el { display: block; margin: 8px 0; } .el span { display: block; font-size: 11px; font-weight: 700; color: #888; text-transform: uppercase; margin-bottom: 3px; }
+  .hd { margin: 12px 0 2px; } .addb { margin-top: 8px; }
+  .lift { border: 2px solid #eef0f4; border-radius: 10px; padding: 10px; margin: 10px 0; }
+  .dset { background: #f7f8fa; border-radius: 8px; padding: 8px 12px; margin-bottom: 10px; } .dset summary { cursor: pointer; font-weight: 700; font-size: 13px; }
+  .day.addday { background: #fff; border: 2px dashed #bbb; }
+  
+  .fig.th { width: 46px; height: 52px; flex-shrink: 0; background: linear-gradient(#f4f7fb,#e9eef5); border-radius: 8px; display: inline-block; vertical-align: middle; }
+  h2 .fig.th { margin-right: 8px; }
+  .fig.lg { width: 170px; height: 196px; display: block; margin: 0 auto 6px; background: linear-gradient(#f4f7fb,#e6ecf4); border-radius: 14px; box-shadow: inset 0 0 0 1px #e1e6ee; }
+  .figbig:empty { display: none; }
+  .rr { display: flex; align-items: center; gap: 8px; }
+  .sw { border: none; background: #eef0f4; border-radius: 8px; width: 32px; height: 32px; font-size: 16px; cursor: pointer; flex-shrink: 0; color: #1a1a2e; }
+  .sw:hover { background: #ffd700; }
+  h2.lh { display: flex; align-items: center; } h2.lh span { flex: 1; } h2.lh .sw { margin-left: 8px; }
+  .pk { position: fixed; inset: 0; background: rgba(20,22,35,.55); z-index: 50; display: flex; align-items: flex-end; justify-content: center; }
+  .pkb { background: #fff; width: 100%; max-width: 640px; max-height: 88vh; border-radius: 16px 16px 0 0; padding: 14px; display: flex; flex-direction: column; gap: 8px; }
+  .pkh { display: flex; justify-content: space-between; align-items: center; font-size: 15px; }
+  .pks { width: 100%; }
+  .chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; flex-shrink: 0; }
+  .chip { border: 2px solid #ddd; background: #fff; border-radius: 16px; padding: 5px 11px; font-size: 12px; font-weight: 700; white-space: nowrap; cursor: pointer; color: #555; }
+  .chip.on { background: #1a1a2e; border-color: #1a1a2e; color: #fff; }
+  .pkl { overflow-y: auto; flex: 1; min-height: 120px; }
+  .pki { display: flex; align-items: center; gap: 10px; padding: 8px 4px; border-bottom: 1px solid #f0f0f0; cursor: pointer; }
+  .pki:hover { background: #fff8d6; }
+.sstag{background:#14b8a6;color:#04201d;border-radius:6px;padding:1px 6px;font-size:.8em;margin-right:4px}.sshead{font-size:13px;font-weight:700;color:#14b8a6;margin-bottom:8px;text-transform:uppercase;letter-spacing:.04em}.ssc{border-left:3px solid #14b8a6}
+.progs{display:flex;gap:6px;margin-bottom:10px;background:#1a1a2e;padding:5px;border-radius:12px}.prog{flex:1;padding:10px 4px;border:none;border-radius:9px;background:transparent;color:#cfd3dc;font-weight:800;font-size:14px;cursor:pointer}.prog.active{background:#ffd700;color:#1a1a2e}.prog small{display:block;font-weight:500;font-size:10px;opacity:.75}
+.ivl{display:inline-block;padding:3px 10px;border-radius:20px;font-weight:800;font-size:13px;margin-bottom:4px}.ivl.work{background:#16a34a;color:#fff}.ivl.rest{background:#64748b;color:#fff}
+</style>
+<style>
+  /* home-screen (standalone) spacing: keep the last card clear of the home indicator */
+  .container { padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px)); }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <h1>Home Training <button class="btn ghost" id="editBtn" style="vertical-align:middle;font-size:13px;padding:6px 12px">✏️ Edit</button></h1>
+    <p>Pick a program, a day, then a section. Timers beep at 3‑2‑1 (turn your volume on).</p>
+  </div>
+  <div class="progs" id="progs"></div>
+  <div class="days" id="days"></div>
+  <div class="status-bar">
+    <div><div class="name" id="dayName"></div><div class="small" style="color:#bbb" id="dayFocus"></div></div>
+    <div class="timer" id="sessClock">00:00</div>
+    <button class="btn" id="sessBtn">Start</button>
+  </div>
+  <div class="tabs" id="tabs"></div>
+  <div id="view"></div>
+</div>
+
+<script>
+// ---------- DATA ----------
+var DAYS = {
+  mon: { short: 'Mon', title: 'Monday · Legs', focus: 'Trap bar deadlift + sandbag WOD · ~50 min',
+    warmup: [
+      { n: 'Air squats', d: '10 reps, slow, sit all the way down', t: 45 },
+      { n: 'KB deadlifts', d: '10 reps with the 25', t: 45 },
+      { n: 'Walking lunges', d: '10 reps (5 per leg)', t: 45 },
+      { n: 'Glute bridges', d: '10 reps, 2-sec squeeze at top', t: 45 },
+      { n: 'Jumping jacks', d: 'Steady pace', t: 30 },
+      { n: 'Round 2: air squats', d: '10 reps', t: 45 },
+      { n: 'Round 2: KB deadlifts', d: '10 reps with the 25', t: 45 },
+      { n: 'Round 2: walking lunges', d: '10 reps', t: 45 },
+      { n: 'Round 2: glute bridges', d: '10 reps', t: 45 },
+      { n: 'Round 2: jumping jacks', d: 'Steady pace', t: 30 },
+      { n: 'KB swings', d: '5 reps with the 25: feel the hip snap', t: 30 }
+    ],
+    strength: [
+      { lift: 'Trap bar deadlift', cue: 'Stand centered, chest up, back flat. Push the floor away, stand tall, squeeze glutes. Lower under control; no bouncing.',
+        sets: [
+          { l: 'Ramp 1', w: 'Empty bar', reps: 10, rest: 60 },
+          { l: 'Ramp 2', w: 'Bar + 25s', reps: 5, rest: 60 },
+          { l: 'Ramp 3', w: 'Bar + 45s', reps: 3, rest: 60 },
+          { l: 'Ramp 4', w: 'Bar + 45s + 10s', reps: 2, rest: 90 },
+          { l: 'Working 1', w: 'work', reps: 5, rest: 120 },
+          { l: 'Working 2', w: 'work', reps: 5, rest: 120 },
+          { l: 'Working 3', w: 'work', reps: 5, rest: 120 },
+          { l: 'Working 4', w: 'work', reps: 5, rest: 120 },
+          { l: 'Working 5', w: 'work', reps: 5, rest: 0 }
+        ],
+        note: 'Working weight: one you could lift 7–8 times. First set easy? Add 10 lb. Back rounding? Drop 20 lb.' }
+    ],
+    wod: { type: 'rounds', name: '4 rounds for time', rounds: 4, cap: 20,
+      items: [
+        { n: 'Sandbag-to-shoulder', d: '100 lb, switch shoulders each rep', r: '10' },
+        { n: 'KB swings', d: '35–40 lb, to eye level', r: '15' },
+        { n: 'Run', d: '~100 m out and back', r: '200 m' }
+      ],
+      target: 'Under 16 min is solid, under 12 is strong.',
+      scale: 'Sandbag too heavy → 40 lb bag. Swings breaking down → the 25. Can\'t run → 15 burpees.' },
+    cooldown: [
+      { n: 'Couch stretch: left', d: 'Hip flexor', t: 45 },
+      { n: 'Couch stretch: right', d: 'Hip flexor', t: 45 },
+      { n: 'Seated hamstring reach', d: 'Both legs long', t: 45 },
+      { n: 'Pigeon: left', d: 'Glutes and hips', t: 45 },
+      { n: 'Pigeon: right', d: 'Glutes and hips', t: 45 },
+      { n: 'Child\'s pose', d: 'Breathe slowly', t: 45 }
+    ] },
+
+  legss: { short: 'Legs SS', title: 'Legs · Supersets', focus: '4 supersets + sandbag finisher · ~50 min',
+    warmup: [
+      { n: 'Air squats', d: '10 reps, slow', t: 40 },
+      { n: 'Leg swings', d: '10 per leg, front to back', t: 40 },
+      { n: 'Glute bridges', d: '10 reps, 2-sec squeeze', t: 40 },
+      { n: 'Inchworm', d: '5 reps, walk out to plank', t: 40 },
+      { n: 'Round 2: air squats', d: '10 reps', t: 40 },
+      { n: 'Round 2: leg swings', d: '10 per leg', t: 40 },
+      { n: 'Round 2: glute bridges', d: '10 reps', t: 40 },
+      { n: 'Round 2: inchworm', d: '5 reps', t: 40 }
+    ],
+    strength: [
+      { lift: 'Trap bar deadlift', ss: 'A', cue: 'Stand centered, chest up, back flat. Push the floor away, stand tall. Lower under control.',
+        sets: [
+          { l: 'Round 1', w: 'work', reps: '5', rest: 0 },
+          { l: 'Round 2', w: 'work', reps: '5', rest: 0 },
+          { l: 'Round 3', w: 'work', reps: '5', rest: 0 },
+          { l: 'Round 4', w: 'work', reps: '5', rest: 0 }
+        ],
+        note: 'Heavy: stop with 2 reps left in you. Go straight to the broad jump.' },
+      { lift: 'Broad jump', ss: 'A', cue: 'Swing the arms, jump forward as far as you can, land soft with knees out. Walk back to the start.',
+        sets: [
+          { l: 'Round 1', w: 'Bodyweight', reps: '3', rest: 120 },
+          { l: 'Round 2', w: 'Bodyweight', reps: '3', rest: 120 },
+          { l: 'Round 3', w: 'Bodyweight', reps: '3', rest: 120 },
+          { l: 'Round 4', w: 'Bodyweight', reps: '3', rest: 120 }
+        ],
+        note: 'Then rest 2 min.' },
+      { lift: 'Landmine squat', ss: 'B', cue: 'Hold the bar end at your chest, elbows down. Sit between your heels, drive up through the whole foot.',
+        sets: [
+          { l: 'Round 1', w: 'Bar + 25–45 lb plate', reps: '8', rest: 0 },
+          { l: 'Round 2', w: 'Bar + 25–45 lb plate', reps: '8', rest: 0 },
+          { l: 'Round 3', w: 'Bar + 25–45 lb plate', reps: '8', rest: 0 },
+          { l: 'Round 4', w: 'Bar + 25–45 lb plate', reps: '8', rest: 0 }
+        ],
+        note: 'Go straight to the RDL.' },
+      { lift: 'Dumbbell Romanian deadlift', ss: 'B', cue: 'Soft knees, push the hips back, dumbbells slide down the thighs until you feel the hamstrings. Back flat.',
+        sets: [
+          { l: 'Round 1', w: '40–50 lb each hand', reps: '10', rest: 90 },
+          { l: 'Round 2', w: '40–50 lb each hand', reps: '10', rest: 90 },
+          { l: 'Round 3', w: '40–50 lb each hand', reps: '10', rest: 90 },
+          { l: 'Round 4', w: '40–50 lb each hand', reps: '10', rest: 90 }
+        ],
+        note: 'Then rest 90 s.' },
+      { lift: 'Dumbbell reverse lunge', ss: 'C', cue: 'Step back, drop the back knee close to the floor, push through the front heel to stand. Alternate legs.',
+        sets: [
+          { l: 'Round 1', w: '25–40 lb each hand', reps: '8 / leg', rest: 0 },
+          { l: 'Round 2', w: '25–40 lb each hand', reps: '8 / leg', rest: 0 },
+          { l: 'Round 3', w: '25–40 lb each hand', reps: '8 / leg', rest: 0 }
+        ],
+        note: 'Go straight to the swings.' },
+      { lift: 'Kettlebell swing', ss: 'C', cue: 'Hinge, hike the bell back, snap the hips so it floats to chest height. Arms just guide it.',
+        sets: [
+          { l: 'Round 1', w: '35–40 lb', reps: '15', rest: 75 },
+          { l: 'Round 2', w: '35–40 lb', reps: '15', rest: 75 },
+          { l: 'Round 3', w: '35–40 lb', reps: '15', rest: 75 }
+        ],
+        note: 'Then rest 75 s.' },
+      { lift: 'Sandbag bear-hug squat', ss: 'D', cue: 'Hug the bag high on your chest. Squat to depth, chest up, stand tall.',
+        sets: [
+          { l: 'Round 1', w: '100 lb bag (40 lb if form slips)', reps: '10', rest: 0 },
+          { l: 'Round 2', w: '100 lb bag (40 lb if form slips)', reps: '10', rest: 0 },
+          { l: 'Round 3', w: '100 lb bag (40 lb if form slips)', reps: '10', rest: 0 }
+        ],
+        note: 'Go straight to calf raises.' },
+      { lift: 'Single-leg calf raise', ss: 'D', cue: 'Stand on one foot, rise as high as you can, pause 1 s, lower slowly. Hold a wall for balance.',
+        sets: [
+          { l: 'Round 1', w: '30–50 lb dumbbell', reps: '15 / leg', rest: 60 },
+          { l: 'Round 2', w: '30–50 lb dumbbell', reps: '15 / leg', rest: 60 },
+          { l: 'Round 3', w: '30–50 lb dumbbell', reps: '15 / leg', rest: 0 }
+        ],
+        note: 'Then rest 60 s.' }
+    ],
+    wod: { type: 'chipper', name: 'Finisher: once through, for time', cap: 6,
+      items: [
+        { n: 'Sandbag shoulder carry: left', d: '100 lb on the left shoulder', r: '40 steps' },
+        { n: 'Sandbag shoulder carry: right', d: '100 lb on the right shoulder', r: '40 steps' },
+        { n: 'Goblet squat', d: '40 lb kettlebell at the chest', r: '20' }
+      ],
+      target: 'Under 4 min is strong.',
+      scale: 'Bag too heavy → 40 lb bag. Squats breaking down → the 25 lb kettlebell.' },
+    cooldown: [
+      { n: 'Couch stretch: left', d: 'Quads and hip flexor', t: 45 },
+      { n: 'Couch stretch: right', d: 'Quads and hip flexor', t: 45 },
+      { n: 'Pigeon: left', d: 'Glutes and hips', t: 45 },
+      { n: 'Pigeon: right', d: 'Glutes and hips', t: 45 },
+      { n: 'Standing hamstring fold', d: 'Soft knees, hang heavy', t: 45 },
+      { n: 'Calf stretch: left', d: 'Against a wall', t: 30 },
+      { n: 'Calf stretch: right', d: 'Against a wall', t: 30 }
+    ] },
+
+  tue: { short: 'Tue', title: 'Tuesday · Push', focus: 'Clean + strict press + AMRAP · ~50 min',
+    warmup: [
+      { n: 'Arm circles', d: 'Forward then backward', t: 30 },
+      { n: 'Push-ups', d: '10 reps', t: 45 },
+      { n: 'Air squats', d: '10 reps', t: 45 },
+      { n: 'Landmine rotations', d: '10 reps, empty bar', t: 45 },
+      { n: 'Jumping jacks', d: 'Steady pace', t: 30 },
+      { n: 'Round 2: push-ups', d: '10 reps', t: 45 },
+      { n: 'Round 2: air squats', d: '10 reps', t: 45 },
+      { n: 'Round 2: landmine rotations', d: '10 reps', t: 45 },
+      { n: 'Empty-bar clean + press', d: '5 slow reps to groove the path', t: 45 }
+    ],
+    strength: [
+      { lift: 'Clean, then strict press', cue: 'Clean the bar from the floor to the front rack, then press overhead with no leg drive. Squeeze glutes, ribs down, head through at the top.',
+        sets: [
+          { l: 'Ramp 1', w: 'Empty bar', reps: 10, rest: 60 },
+          { l: 'Ramp 2', w: 'Bar + 10s', reps: 5, rest: 60 },
+          { l: 'Ramp 3', w: 'Bar + 25s', reps: 3, rest: 90 },
+          { l: 'Working 1', w: 'work', reps: 5, rest: 120 },
+          { l: 'Working 2', w: 'work', reps: 5, rest: 120 },
+          { l: 'Working 3', w: 'work', reps: 5, rest: 120 },
+          { l: 'Working 4', w: 'work', reps: 5, rest: 120 },
+          { l: 'Working 5', w: 'work', reps: 5, rest: 0 }
+        ],
+        note: 'Pick a press weight you could do 7–8 times strict. If you start leaning back, drop 10 lb.' }
+    ],
+    wod: { type: 'amrap', name: 'AMRAP 15 min', minutes: 15,
+      items: [
+        { n: 'DB thrusters', d: '35s, squat then drive overhead', r: '10' },
+        { n: 'Landmine push press', d: 'Each arm', r: '10 / arm' },
+        { n: 'Burpees', d: 'Chest to floor', r: '10' }
+      ],
+      target: '5+ rounds is solid, 7+ is strong.',
+      scale: 'Thrusters too heavy → 25s. Burpees → step back instead of jumping.' },
+    cooldown: [
+      { n: 'Doorway chest stretch: left', d: 'Arm at 90°', t: 45 },
+      { n: 'Doorway chest stretch: right', d: 'Arm at 90°', t: 45 },
+      { n: 'Overhead triceps: left', d: 'Elbow up, gentle pull', t: 45 },
+      { n: 'Overhead triceps: right', d: 'Elbow up, gentle pull', t: 45 },
+      { n: 'Child\'s pose, arms long', d: 'Lats and shoulders', t: 45 }
+    ] },
+
+  thu: { short: 'Thu', title: 'Thursday · Power', focus: 'Hang power clean + barbell WOD · ~50 min',
+    warmup: [
+      { n: 'Jumping jacks', d: 'Steady pace', t: 30 },
+      { n: 'KB deadlifts', d: '10 reps with the 25', t: 45 },
+      { n: 'Air squats', d: '10 reps', t: 45 },
+      { n: 'Push-ups', d: '10 reps', t: 45 },
+      { n: 'Round 2: KB deadlifts', d: '10 reps', t: 45 },
+      { n: 'Round 2: air squats', d: '10 reps', t: 45 },
+      { n: 'Round 2: push-ups', d: '10 reps', t: 45 },
+      { n: 'Empty-bar hang clean drill', d: 'High pull, then catch: 5 slow reps', t: 45 }
+    ],
+    strength: [
+      { lift: 'Hang power clean', cue: 'Start at mid-thigh, hips back. Jump and shrug hard, pull elbows high, then punch them fast under the bar. Catch in a quarter squat.',
+        sets: [
+          { l: 'Ramp 1', w: 'Empty bar', reps: 5, rest: 60 },
+          { l: 'Ramp 2', w: 'Bar + 10s', reps: 3, rest: 60 },
+          { l: 'Ramp 3', w: 'Bar + 25s', reps: 3, rest: 90 },
+          { l: 'Working 1', w: 'work', reps: 3, rest: 120 },
+          { l: 'Working 2', w: 'work', reps: 3, rest: 120 },
+          { l: 'Working 3', w: 'work', reps: 3, rest: 120 },
+          { l: 'Working 4', w: 'work', reps: 3, rest: 120 },
+          { l: 'Working 5', w: 'work', reps: 3, rest: 0 }
+        ],
+        note: 'Every rep should be fast and crisp. Slow or arm-pulling reps mean drop 10 lb.' }
+    ],
+    wod: { type: 'rounds', name: '5 rounds for time', rounds: 5, cap: 20,
+      items: [
+        { n: 'Deadlifts', d: 'Barbell, 95–115 lb', r: '12' },
+        { n: 'Hang power cleans', d: 'Same bar', r: '9' },
+        { n: 'Push jerks', d: 'Dip, drive, punch under', r: '6' }
+      ],
+      target: 'Under 14 min is solid, under 10 is strong.',
+      scale: 'Drop to 75 lb if you can\'t do the cleans in 2 sets or fewer.' },
+    cooldown: [
+      { n: 'Wrist and forearm stretch', d: 'Palms down, then up', t: 45 },
+      { n: 'Seated hamstring reach', d: 'Both legs long', t: 45 },
+      { n: 'Couch stretch: left', d: 'Hip flexor', t: 45 },
+      { n: 'Couch stretch: right', d: 'Hip flexor', t: 45 },
+      { n: 'Thread the needle', d: 'Upper back, both sides', t: 45 }
+    ] },
+
+  fri: { short: 'Fri', title: 'Friday · Pull + Carry', focus: 'Rows + curls + chipper · ~50 min',
+    warmup: [
+      { n: 'Jumping jacks', d: 'Steady pace', t: 30 },
+      { n: 'Bent-over DB rows', d: '10 reps, light (15–20s)', t: 45 },
+      { n: 'KB deadlifts', d: '10 reps with the 25', t: 45 },
+      { n: 'Landmine rotations', d: '10 reps, empty bar', t: 45 },
+      { n: 'Round 2: DB rows', d: '10 reps', t: 45 },
+      { n: 'Round 2: KB deadlifts', d: '10 reps', t: 45 },
+      { n: 'Round 2: landmine rotations', d: '10 reps', t: 45 },
+      { n: 'Sandbag bear-hug hold', d: '40 lb bag, stand tall', t: 30 }
+    ],
+    strength: [
+      { lift: 'Pendlay row', cue: 'Torso flat to the floor, back flat. Pull the bar to your lower chest from a dead stop each rep, then set it down.',
+        sets: [
+          { l: 'Ramp 1', w: 'Empty bar', reps: 10, rest: 60 },
+          { l: 'Ramp 2', w: 'Bar + 25s', reps: 5, rest: 60 },
+          { l: 'Working 1', w: 'work', reps: 5, rest: 120 },
+          { l: 'Working 2', w: 'work', reps: 5, rest: 120 },
+          { l: 'Working 3', w: 'work', reps: 5, rest: 120 },
+          { l: 'Working 4', w: 'work', reps: 5, rest: 120 },
+          { l: 'Working 5', w: 'work', reps: 5, rest: 90 }
+        ],
+        note: 'If your torso rises above 45° to finish reps, drop 10 lb.' },
+      { lift: 'Z-bar curl', cue: 'Elbows pinned to your sides, no swinging. 2 sec down.',
+        sets: [
+          { l: 'Set 1', w: 'work', reps: 10, rest: 60 },
+          { l: 'Set 2', w: 'work', reps: 10, rest: 60 },
+          { l: 'Set 3', w: 'work', reps: 10, rest: 0 }
+        ],
+        note: 'Last 2 reps should be hard but clean.' }
+    ],
+    wod: { type: 'chipper', name: 'Chipper for time', cap: 25,
+      items: [
+        { n: 'Sandbag bear-hug carry', d: '100 lb', r: '50 m' },
+        { n: 'Renegade rows', d: '35s, plank on the DBs', r: '30' },
+        { n: 'Landmine squat-to-press', d: 'Both hands on the bar end', r: '20' },
+        { n: 'DB snatches', d: '50, alternate arms', r: '20' },
+        { n: 'Sandbag over shoulder', d: '100 lb', r: '10' },
+        { n: 'Sandbag bear-hug carry', d: '100 lb: finish', r: '50 m' }
+      ],
+      target: 'Under 18 min is solid, under 14 is strong.',
+      scale: 'Carries and over-shoulder → 40 lb bag. Renegade rows → 25s. Snatches → 35.' },
+    cooldown: [
+      { n: 'Lat stretch on wall: left', d: 'Hips back, arm long', t: 45 },
+      { n: 'Lat stretch on wall: right', d: 'Hips back, arm long', t: 45 },
+      { n: 'Biceps wall stretch', d: 'Both sides, palm on wall', t: 45 },
+      { n: 'Seated hamstring reach', d: 'Both legs long', t: 45 },
+      { n: 'Child\'s pose', d: 'Breathe slowly', t: 45 }
+    ] },
+
+  sat: { short: 'Sat', title: 'Saturday · Easy EMOM', focus: 'Optional · ~35 min', optional: true,
+    warmup: [
+      { n: 'Jumping jacks', d: 'Easy pace', t: 45 },
+      { n: 'Air squats', d: '10 reps', t: 45 },
+      { n: 'KB deadlifts', d: '10 reps with the 25', t: 45 },
+      { n: 'Glute bridges', d: '10 reps', t: 45 },
+      { n: 'KB swings', d: '5 easy reps with the 25', t: 30 }
+    ],
+    strength: null,
+    wod: { type: 'emom', name: '20-min easy EMOM', minutes: 20,
+      odd: { n: 'KB swings', d: '25 lb', r: '12' },
+      even: { n: 'Sandbag cleans', d: '40 lb bag, to chest', r: '8' },
+      target: 'Finish each minute with 20–30 sec to rest. This is recovery, keep it easy.',
+      scale: 'Feeling beat up? Swap sandbag cleans for 10 glute bridges.' },
+    cooldown: [
+      { n: 'Couch stretch: left', d: 'Hip flexor', t: 45 },
+      { n: 'Couch stretch: right', d: 'Hip flexor', t: 45 },
+      { n: 'Pigeon: left', d: 'Glutes', t: 45 },
+      { n: 'Pigeon: right', d: 'Glutes', t: 45 },
+      { n: 'Child\'s pose', d: 'Breathe slowly', t: 45 }
+    ] }
+};
+var DAY_ORDER = ['mon', 'tue', 'thu', 'fri', 'sat'];
+function SL(name, grp, cue, rounds, reps, w, rest, note, last) {
+  var sets = [];
+  for (var i = 1; i <= rounds; i++) sets.push({ l: 'Round ' + i, w: w, reps: reps, rest: (last && i === rounds) ? 0 : rest });
+  return { lift: name, ss: grp, cue: cue, sets: sets, note: note };
+}
+var WU_GEN = [
+  { n: 'Jumping jacks', d: 'Easy pace', t: 40 }, { n: 'Air squats', d: '10 reps, slow', t: 40 },
+  { n: 'Inchworm', d: '5 reps', t: 40 }, { n: 'Leg swings', d: '10 per leg', t: 40 },
+  { n: 'Arm circles', d: 'Forward then backward', t: 30 }, { n: 'Round 2: air squats', d: '10 reps', t: 40 },
+  { n: 'Round 2: inchworm', d: '5 reps', t: 40 }
+];
+var CD_GEN = [
+  { n: 'Couch stretch: left', d: 'Quads and hip flexor', t: 40 }, { n: 'Couch stretch: right', d: 'Quads and hip flexor', t: 40 },
+  { n: 'Pigeon: left', d: 'Glutes and hips', t: 40 }, { n: 'Pigeon: right', d: 'Glutes and hips', t: 40 },
+  { n: 'Child\'s pose', d: 'Breathe slowly', t: 45 }
+];
+function cp(x) { return JSON.parse(JSON.stringify(x)); }
+var HIIT_DAYS = {
+  h1: { short: 'Tabata', title: 'HIIT · Tabata 20/10', focus: '20 s hard, 10 s rest · 4 moves × 4 rounds · ~25 min',
+    warmup: cp(WU_GEN),
+    wod: { type: 'intervals', name: 'Tabata 20/10 · 8 min', work: 20, rest: 10, rounds: 4,
+      items: [ { n: 'Kettlebell swing', d: '35 lb, hips snap', r: '20 s' }, { n: 'Burpees', d: 'Chest to floor', r: '20 s' },
+               { n: 'Jump squat', d: 'Bodyweight, land soft', r: '20 s' }, { n: 'Mountain climbers', d: 'Fast knees', r: '20 s' } ],
+      target: 'Count reps in each 20 s and try to keep them the same every round.',
+      scale: 'Burpees → step back instead of jumping. Jump squats → air squats.' },
+    cooldown: cp(CD_GEN) },
+  h2: { short: 'KB 40/20', title: 'HIIT · Kettlebell 40/20', focus: '40 s work, 20 s rest · 5 moves × 3 rounds · ~30 min',
+    warmup: cp(WU_GEN),
+    wod: { type: 'intervals', name: 'Kettlebell 40/20 · 15 min', work: 40, rest: 20, rounds: 3,
+      items: [ { n: 'Kettlebell swing', d: '35–40 lb', r: '40 s' }, { n: 'Goblet squat', d: '35 lb at the chest', r: '40 s' },
+               { n: 'Kettlebell high pull', d: '25–35 lb, elbows high', r: '40 s' }, { n: 'Push-ups', d: 'Chest to floor', r: '40 s' },
+               { n: 'Mountain climbers', d: 'Steady and fast', r: '40 s' } ],
+      target: 'Keep moving the whole 40 s. Slow is fine, stopping is not.',
+      scale: 'Drop to the 25 lb bell. Push-ups → hands on a bench or knees.' },
+    cooldown: cp(CD_GEN) },
+  h3: { short: 'DB 30/30', title: 'HIIT · Dumbbell 30/30', focus: '30 s work, 30 s rest · 4 moves × 4 rounds · ~30 min',
+    warmup: cp(WU_GEN),
+    wod: { type: 'intervals', name: 'Dumbbell 30/30 · 16 min', work: 30, rest: 30, rounds: 4,
+      items: [ { n: 'DB thrusters', d: '25–35 lb each hand', r: '30 s' }, { n: 'Renegade rows', d: '25–35 lb, plank on the DBs', r: '30 s' },
+               { n: 'Dumbbell reverse lunge', d: '25 lb each hand, alternate', r: '30 s' }, { n: 'Burpees', d: 'Chest to floor', r: '30 s' } ],
+      target: 'Go hard in every 30 s; the 30 s rest is enough to repeat it.',
+      scale: 'Use lighter dumbbells or bodyweight for lunges.' },
+    cooldown: cp(CD_GEN) },
+  h4: { short: 'Sandbag', title: 'HIIT · Sandbag 45/15', focus: '45 s work, 15 s rest · 4 moves × 3 rounds · ~27 min',
+    warmup: cp(WU_GEN),
+    wod: { type: 'intervals', name: 'Sandbag 45/15 · 12 min', work: 45, rest: 15, rounds: 3,
+      items: [ { n: 'Sandbag-to-shoulder', d: '40 lb (100 lb if strong), switch sides', r: '45 s' }, { n: 'Sandbag bear-hug squat', d: '40 lb hugged to the chest', r: '45 s' },
+               { n: 'Sandbag bear-hug carry', d: '40 lb, walk back and forth', r: '45 s' }, { n: 'Plank', d: 'Elbows under shoulders', r: '45 s' } ],
+      target: 'Only 15 s rest: pick a pace you can hold for all 3 rounds.',
+      scale: 'Short on breath? Change the work to 30 s and the rest to 30 s.' },
+    cooldown: cp(CD_GEN) }
+};
+function TRI(g, list, rest, last) {
+  return list.map(function (x, i) { var end = i === list.length - 1; return SL(x[0], g, x[1], 3, x[2] || '10', x[3] || 'work', end ? rest : 0, end ? 'Then rest ' + (rest >= 120 ? fmtM(rest) : rest + ' s') + '.' : 'Go straight to: ' + list[i + 1][0] + '.', last && end); });
+}
+function fmtM(x) { return (x / 60) + ' min'; }
+var TRI_CD_UP = [ { n: 'Doorway chest stretch: left', d: 'Arm at 90°, lean through', t: 40 }, { n: 'Doorway chest stretch: right', d: 'Arm at 90°, lean through', t: 40 },
+  { n: 'Lat stretch on wall: left', d: 'Hips back, arm long', t: 40 }, { n: 'Lat stretch on wall: right', d: 'Hips back, arm long', t: 40 },
+  { n: 'Overhead triceps: left', d: 'Elbow up, hand down the back', t: 30 }, { n: 'Overhead triceps: right', d: 'Elbow up, hand down the back', t: 30 },
+  { n: 'Child\'s pose', d: 'Breathe slowly', t: 45 } ];
+var TRI_WU_UP = [ { n: 'Jumping jacks', d: 'Easy pace', t: 40 }, { n: 'Arm circles', d: 'Forward then backward', t: 30 }, { n: 'Push-ups', d: '10 easy reps', t: 40 },
+  { n: 'Dumbbell bent-over row', d: '10 light reps', t: 40 }, { n: 'Landmine rotations', d: '10 reps, empty bar', t: 40 }, { n: 'Round 2: push-ups', d: '10 reps', t: 40 } ];
+var LEG_TRI = [].concat(
+  TRI('A', [ ['Trap bar deadlift', 'Stand centered, chest up, back flat. Push the floor away, stand tall.', '8'],
+             ['DB Romanian deadlift', 'Soft knees, push the hips back, dumbbells slide down the thighs. Stand by squeezing the glutes.', '10', '40–50 lb each hand'],
+             ['Broad jump', 'Swing the arms, jump forward, land soft with knees out. Walk back.', '5', 'Bodyweight'] ], 120),
+  TRI('B', [ ['Landmine squat', 'Bar end at your chest, elbows down. Sit between your heels, drive up.', '10'],
+             ['Dumbbell reverse lunge', 'Step back, drop the back knee, drive up through the front heel.', '10 / leg', '25–35 lb each hand'],
+             ['Jump squat', 'Squat, jump, land soft and go again.', '10', 'Bodyweight'] ], 90),
+  TRI('C', [ ['Goblet squat', 'Kettlebell at the chest, elbows inside the knees, sit deep.', '10', '40 lb kettlebell'],
+             ['Kettlebell swing', 'Hinge, snap the hips, bell floats to chest height.', '15', '35–40 lb'],
+             ['Single-leg calf raise', 'Hold a dumbbell, rise high on one foot, 2 s down.', '12 / leg', '25–50 lb dumbbell'] ], 90, true)
+);
+var STR_DAYS = {
+  chest: { short: 'Chest', title: 'Strength · Chest + biceps tri-sets', focus: '3 tri-sets · 3 rounds × 10 · ~45 min',
+    warmup: cp(TRI_WU_UP),
+    strength: [].concat(
+      TRI('A', [ ['DB floor press', 'Lie on the floor, dumbbells over the chest, elbows at 45°. Lower until the triceps touch, press up.', '10', '40–50 lb each hand'],
+                  ['DB chest fly (floor)', 'Lie on the floor, slight bend in the elbows. Open wide until the elbows touch the floor, hug back up.', '10', '20–25 lb each hand'],
+                  ['Reverse-grip DB floor press', 'Palms facing you, elbows tucked. Lower to the floor, press up.', '10', '30–40 lb each hand'] ], 90),
+      TRI('B', [ ['Landmine press', 'Half-kneel or stand, bar end at the shoulder. Press up and forward, ribs down.', '10 / arm', 'Bar + 10–25 lb'],
+                  ['Push-ups', 'Body in a straight line, chest to the floor.', '10', 'Bodyweight'],
+                  ['DB pullover (floor)', 'Lie down, one dumbbell held over the chest with both hands. Lower behind the head, pull back over.', '10', '30–40 lb dumbbell'] ], 90),
+      TRI('C', [ ['Z-bar curl', 'Elbows pinned to your sides, no swinging. 2 s down.', '10'],
+                  ['DB hammer curl', 'Palms facing in, curl to the shoulder, 2 s down.', '10', '20–30 lb each hand'],
+                  ['DB concentration curl', 'Sit, elbow braced on the inner thigh. Curl up, squeeze, lower slowly.', '10 / arm', '15–25 lb'] ], 75)
+    ),
+    wod: null, cooldown: cp(TRI_CD_UP) },
+  back: { short: 'Back', title: 'Strength · Back + triceps tri-sets', focus: '3 tri-sets · 3 rounds × 10 · ~45 min',
+    warmup: cp(TRI_WU_UP),
+    strength: [].concat(
+      TRI('A', [ ['Pendlay row', 'Bar on the floor, back flat. Pull hard to the lower chest, return to the floor each rep.', '10'],
+                  ['Dumbbell bent-over row', 'Hinge to 45°, back flat. Pull the dumbbells to your hips, squeeze.', '10', '40–50 lb each hand'],
+                  ['DB reverse fly', 'Hinge forward, slight bend in the elbows. Open the arms wide, squeeze the shoulder blades.', '12', '10–15 lb each hand'] ], 90),
+      TRI('B', [ ['Landmine T-bar row', 'Straddle the bar, hinge, pull the bar end to your chest.', '10', 'Bar + 25–45 lb'],
+                  ['Kettlebell high pull', 'From a hinge, pull the bell up to the chin, elbows high.', '10', '25–35 lb'],
+                  ['DB shrug', 'Stand tall, lift the shoulders to the ears, hold 1 s.', '12', '50 lb each hand'] ], 90),
+      TRI('C', [ ['Skull crushers (Z-bar)', 'Lie down, bar over the eyes. Bend only the elbows, lower to the forehead, extend.', '10', 'Z-bar + 10s'],
+                  ['DB overhead triceps extension', 'One dumbbell in both hands overhead. Lower behind the head, elbows pointing up, extend.', '10', '30–40 lb dumbbell'],
+                  ['DB triceps kickback', 'Hinge forward, elbow pinned high. Straighten the arm back, squeeze.', '10 / arm', '10–20 lb'] ], 75)
+    ),
+    wod: null, cooldown: cp(TRI_CD_UP) },
+  legss: null,
+  shoulders: { short: 'Shoulders', title: 'Strength · Shoulders + traps + core tri-sets', focus: '4 tri-sets · 3 rounds × 10 · ~50 min',
+    warmup: cp(TRI_WU_UP),
+    strength: [].concat(
+      TRI('A', [ ['DB overhead press', 'Stand tall, dumbbells at the shoulders. Press straight up, ribs down.', '10', '30–40 lb each hand'],
+                  ['Dumbbell lateral raise', 'Slight bend in the elbows, raise to shoulder height, 2 s down.', '12', '10–15 lb each hand'],
+                  ['DB front raise', 'Arms straight, raise to eye level, 2 s down.', '10', '10–15 lb each hand'] ], 90),
+      TRI('B', [ ['Arnold press', 'Start palms facing you, rotate as you press up.', '10', '25–30 lb each hand'],
+                  ['DB reverse fly', 'Hinge forward, open the arms wide, squeeze the shoulder blades.', '12', '10–15 lb each hand'],
+                  ['DB upright row', 'Dumbbells close to the body, pull up to chest height, elbows high.', '10', '20–25 lb each hand'] ], 90),
+      TRI('C', [ ['Barbell shrug', 'Bar in front of the thighs, arms straight. Shrug the shoulders to the ears, hold 1 s.', '12', 'work'],
+                  ['Kettlebell high pull', 'From a hinge, pull the bell up to the chin, elbows high.', '10', '25–35 lb'],
+                  ['Farmer carry', 'Heavy dumbbells at the sides, shoulders pulled up and back, short fast steps.', '40 steps', '50 lb each hand'] ], 90),
+      TRI('D', [ ['Plank', 'Elbows under shoulders, squeeze the glutes, ribs down.', '40 s', 'Bodyweight'],
+                  ['Russian twist', 'Lean back, feet up if you can, touch the weight side to side.', '20', '10–15 lb'],
+                  ['Dead bug', 'Low back pressed down, reach the opposite arm and leg out slowly.', '10 / side', 'Bodyweight'] ], 60, true)
+    ),
+    wod: null, cooldown: cp(TRI_CD_UP) },
+  s3: { short: 'Full body', title: 'Strength · Full body tri-sets', focus: '3 tri-sets · 3 rounds · ~45 min',
+    warmup: cp(WU_GEN),
+    strength: [].concat(
+      TRI('A', [ ['Power clean', 'Bar over midfoot. Push the floor, jump the hips through, catch high on the shoulders.', '5'],
+                  ['Push-ups', 'Body in a straight line, chest to the floor.', '10', 'Bodyweight'],
+                  ['Goblet squat', 'Kettlebell at the chest, elbows inside the knees, sit deep.', '10', '40 lb kettlebell'] ], 120),
+      TRI('B', [ ['Landmine T-bar row', 'Straddle the bar, hinge, pull the bar end to your chest.', '10', 'Bar + 25–45 lb'],
+                  ['DB thrusters', 'Front squat, then drive the dumbbells overhead in one motion.', '10', '25–35 lb each hand'],
+                  ['Kettlebell swing', 'Hinge, snap the hips, bell floats to chest height.', '15', '35–40 lb'] ], 90),
+      TRI('C', [ ['Farmer carry', 'Heavy dumbbells at the sides, tall posture, short fast steps.', '40 steps', '50 lb each hand'],
+                  ['Turkish get-up', 'Eyes on the bell the whole way, slow and controlled.', '1 / side', '15–25 lb kettlebell'],
+                  ['Plank', 'Elbows under shoulders, squeeze the glutes.', '40 s', 'Bodyweight'] ], 75, true)
+    ),
+    wod: null, cooldown: cp(CD_GEN) }
+};
+
+var PROGS, CUR = 'crossfit';
+var PROG_META = { crossfit: ['🔥 CrossFit', 'WODs', '⏱️ WOD'], hiit: ['⚡ HIIT', 'Intervals', '⚡ Intervals'], strength: ['🏋️ Strength', 'Tri-sets', '🔥 Finisher'] };
+function initProgs() {
+  STR_DAYS.legss = DAYS.legss; delete DAYS.legss;
+  STR_DAYS.legss.short = 'Legs'; STR_DAYS.legss.title = 'Strength · Legs tri-sets'; STR_DAYS.legss.focus = '3 tri-sets · 3 rounds + sandbag finisher · ~50 min';
+  STR_DAYS.legss.strength = LEG_TRI;
+  PROGS = { crossfit: { days: DAYS, order: DAY_ORDER }, hiit: { days: HIIT_DAYS, order: ['h1', 'h2', 'h3', 'h4'] }, strength: { days: STR_DAYS, order: ['chest', 'back', 'legss', 'shoulders', 's3'] } };
+}
+function useProg(p) { CUR = p; DAYS = PROGS[p].days; DAY_ORDER = PROGS[p].order; }
+function renderProgs() {
+  var h = '';
+  ['crossfit', 'hiit', 'strength'].forEach(function (p) { h += '<button class="prog' + (CUR === p ? ' active' : '') + '" data-pg="' + p + '">' + PROG_META[p][0] + '<small>' + PROG_META[p][1] + '</small></button>'; });
+  el('progs').innerHTML = h;
+  Array.prototype.forEach.call(document.querySelectorAll('.prog'), function (b) { b.onclick = function () { switchProg(b.getAttribute('data-pg')); }; });
+}
+function switchProg(p) {
+  if (p === CUR) return; stopLoop(); useProg(p); renderProgs(); saveProg();
+  selectDay(PROGS[p].last && DAYS[PROGS[p].last] ? PROGS[p].last : DAY_ORDER[0]);
+}
+
+// ---------- AUDIO ----------
+var actx = null;
+function beep(freq, dur) {
+  try {
+    if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+    var o = actx.createOscillator(), g = actx.createGain();
+    o.frequency.value = freq || 880; o.connect(g); g.connect(actx.destination);
+    g.gain.setValueAtTime(0.25, actx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + (dur || 0.15));
+    o.start(); o.stop(actx.currentTime + (dur || 0.15));
+  } catch (e) {}
+}
+function tick321(left) { if (left <= 3 && left >= 1) beep(660, 0.12); }
+function goBeep() { beep(1100, 0.35); }
+
+// ---------- HELPERS ----------
+function fmt(s) { s = Math.max(0, Math.round(s)); var m = Math.floor(s / 60), x = s % 60; return (m < 10 ? '0' : '') + m + ':' + (x < 10 ? '0' : '') + x; }
+function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+function el(id) { return document.getElementById(id); }
+
+// ---------- STATE ----------
+var S = { day: null, tab: 'warmup', sess: 0, sessOn: false, done: {}, log: {} };
+var loop = null;       // per-section interval
+var runner = null;     // per-section state
+
+function freshDayState() { S.sess = 0; S.sessOn = false; S.done = {}; S.log = { weights: {}, wod: null, notes: '' }; }
+
+setInterval(function () {
+  if (S.sessOn) { S.sess++; el('sessClock').textContent = fmt(S.sess); }
+}, 1000);
+el('sessBtn').onclick = function () {
+  beep(880, 0.05);
+  S.sessOn = !S.sessOn;
+  this.textContent = S.sessOn ? 'Pause' : (S.sess ? 'Resume' : 'Start');
+};
+
+function stopLoop() { if (loop) clearInterval(loop); loop = null; }
+function startSession() { if (!S.sessOn) { S.sessOn = true; el('sessBtn').textContent = 'Pause'; } }
+
+// ---------- DAY + TABS ----------
+function renderDays() {
+  var h = '';
+  DAY_ORDER.forEach(function (k) {
+    var d = DAYS[k];
+    h += '<button class="day' + (S.day === k ? ' active' : '') + '" data-d="' + k + '">' + d.short +
+      '<small>' + (d.title.split('· ')[1] || '') + (d.optional ? '*' : '') + '</small></button>';
+  });
+  if (EDIT) h += '<button class="day addday" id="addDayBtn">+ Day<small>add one</small></button>';
+  el('days').innerHTML = h;
+  Array.prototype.forEach.call(document.querySelectorAll('.day[data-d]'), function (b) {
+    b.onclick = function () { selectDay(b.getAttribute('data-d')); };
+  });
+  if (el('addDayBtn')) el('addDayBtn').onclick = addDay;
+}
+function selectDay(k) {
+    stopLoop(); S.day = k; freshDayState(); if (PROGS && PROGS[CUR]) PROGS[CUR].last = k;
+  el('sessClock').textContent = '00:00'; el('sessBtn').textContent = 'Start';
+  el('dayName').textContent = DAYS[k].title; el('dayFocus').textContent = DAYS[k].focus;
+  renderDays(); selectTab('warmup');
+}
+function tabList() {
+  var d = DAYS[S.day], t = [['warmup', '🔥 Warm-up']];
+  if ((d.strength && d.strength.length) || EDIT) t.push(['strength', '🏋️ Strength']);
+  if (d.wod || EDIT) t.push(['wod', PROG_META[CUR][2]]);
+  t.push(['cooldown', '🧘 Cool-down'], ['summary', '📋 Summary']);
+  return t;
+}
+function renderTabs() {
+  var h = '';
+  tabList().forEach(function (t) {
+    h += '<button class="tab' + (S.tab === t[0] ? ' active' : '') + (S.done[t[0]] ? ' done' : '') + '" data-t="' + t[0] + '">' + t[1] + (S.done[t[0]] ? ' ✓' : '') + '</button>';
+  });
+  el('tabs').innerHTML = h;
+  Array.prototype.forEach.call(document.querySelectorAll('.tab'), function (b) {
+    b.onclick = function () { selectTab(b.getAttribute('data-t')); };
+  });
+}
+function selectTab(t) {
+  stopLoop(); S.tab = t; renderTabs();
+  if (EDIT) { renderEdit(); return; }
+  if (t === 'warmup') renderTimedList('warmup', 'Warm-up', 'Each move runs on its own timer and moves on automatically.');
+  else if (t === 'cooldown') renderTimedList('cooldown', 'Cool-down', 'Hold each stretch. Breathe slowly.');
+  else if (t === 'strength') renderStrength();
+  else if (t === 'wod') renderWod();
+  else renderSummary();
+}
+function markDone(t) { S.done[t] = true; renderTabs(); }
+function nextTab() {
+  var l = tabList().map(function (x) { return x[0]; }), i = l.indexOf(S.tab);
+  if (i < l.length - 1) selectTab(l[i + 1]);
+}
+
+// ---------- TIMED LIST (warm-up / cool-down) ----------
+function renderTimedList(key, title, sub) {
+  var items = DAYS[S.day][key] || [];
+  if (!items.length) { el('view').innerHTML = '<div class="card"><h2>' + title + '</h2><div class="sub">No moves yet. Tap ✏️ Edit at the top to add some.</div></div>'; return; }
+  var total = items.reduce(function (a, b) { return a + b.t; }, 0);
+  runner = { key: key, items: items, i: 0, left: items[0].t, on: false };
+  var rows = items.map(function (m, i) {
+    return '<div class="row" id="tl' + i + '"><div class="l"><div class="num">' + (i + 1) + '</div>' + fig(m.n, 'th') + '<div><div class="mn">' + esc(m.n) + '</div><div class="md">' + esc(m.d) + '</div></div></div><div class="rr"><div class="r">' + m.t + 's</div>' + swapBtn(key + '.' + i) + '</div></div>';
+  }).join('');
+  el('view').innerHTML =
+    '<div class="card"><h2>' + title + '</h2><div class="sub">' + sub + ' About ' + Math.round(total / 60) + ' min.</div>' +
+    '<div id="tlFig" class="figbig"></div><div class="now" id="tlNow"></div><div class="nowd" id="tlNowD"></div>' +
+    '<div class="big" id="tlBig">' + fmt(items[0].t) + '</div>' +
+    '<div class="bar"><div id="tlBar"></div></div>' +
+    '<div class="controls"><button class="btn" id="tlGo">Start</button><button class="btn ghost" id="tlPrev">◀ Back</button><button class="btn ghost" id="tlSkip">Skip ▶</button></div></div>' +
+    '<div class="card">' + rows + '</div>';
+  el('tlGo').onclick = function () {
+    beep(880, 0.05); runner.on = !runner.on; startSession(); paintTL();
+    if (runner.on && !loop) loop = setInterval(tickTL, 1000);
+  };
+  el('tlSkip').onclick = function () { advTL(1); };
+  el('tlPrev').onclick = function () { advTL(-1); };
+  paintTL();
+}
+function advTL(dir) {
+  var r = runner, n = r.i + dir;
+  if (n < 0) n = 0;
+  if (n >= r.items.length) { finishTL(); return; }
+  r.i = n; r.left = r.items[n].t; paintTL();
+}
+function tickTL() {
+  var r = runner; if (!r.on) return;
+  r.left--; tick321(r.left);
+  if (r.left <= 0) { goBeep(); advTL(1); return; }
+  paintTL();
+}
+function finishTL() {
+  stopLoop(); runner.on = false; runner.i = runner.items.length;
+  el('tlNow').textContent = 'Done ✓'; el('tlNowD').textContent = ''; el('tlFig').innerHTML = ''; el('tlFig').removeAttribute('data-k');
+  el('tlBig').textContent = '00:00'; el('tlBar').style.width = '100%';
+  el('tlGo').textContent = 'Next section ▶'; el('tlGo').onclick = nextTab;
+  for (var i = 0; i < runner.items.length; i++) { var row = el('tl' + i); row.className = 'row fin'; }
+  markDone(runner.key);
+}
+function paintTL() {
+  var r = runner, m = r.items[r.i]; if (!m) return;
+  el('tlNow').textContent = m.n; el('tlNowD').textContent = m.d;
+  if (el('tlFig').getAttribute('data-k') !== m.n) { el('tlFig').innerHTML = fig(m.n, 'lg'); el('tlFig').setAttribute('data-k', m.n); }
+  el('tlBig').textContent = fmt(r.left);
+  el('tlBig').className = 'big' + (r.left <= 3 ? ' warn' : '');
+  el('tlBar').style.width = ((m.t - r.left) / m.t * 100) + '%';
+  el('tlGo').textContent = r.on ? 'Pause' : 'Start';
+  for (var i = 0; i < r.items.length; i++) el('tl' + i).className = 'row' + (i < r.i ? ' fin' : (i === r.i ? ' cur' : ''));
+}
+
+// ---------- STRENGTH ----------
+function ssName(lifts, li) { var n = 0; for (var q = li; q < lifts.length && lifts[q].ss === lifts[li].ss; q++) n++; return n >= 4 ? 'Giant set' : n === 3 ? 'Tri-set' : 'Superset'; }
+function renderStrength() {
+  var lifts = DAYS[S.day].strength || [], flat = [];
+  lifts.forEach(function (L) { L.sets = L.sets || []; });
+  if (!lifts.some(function (L) { return L.sets.length; })) { el('view').innerHTML = '<div class="card"><h2>Strength</h2><div class="sub">No sets yet. Tap ✏️ Edit at the top to add some.</div></div>'; return; }
+  var idx = {}, li0 = 0;
+  while (li0 < lifts.length) {
+    var g = [li0];
+    if (lifts[li0].ss) while (g[g.length - 1] + 1 < lifts.length && lifts[g[g.length - 1] + 1].ss === lifts[li0].ss) g.push(g[g.length - 1] + 1);
+    var mx = Math.max.apply(null, g.map(function (x) { return lifts[x].sets.length; }));
+    if (g.length > 1) { for (var si = 0; si < mx; si++) g.forEach(function (x) { var s = lifts[x].sets[si]; if (s) { idx[x + '.' + si] = flat.length; flat.push({ li: x, si: si, s: s }); } }); }
+    else lifts[li0].sets.forEach(function (s, si) { idx[li0 + '.' + si] = flat.length; flat.push({ li: li0, si: si, s: s }); });
+    li0 = g[g.length - 1] + 1;
+  }
+  runner = { flat: flat, i: 0, rest: 0, resting: false };
+  var h = '<div class="card"><h2>Strength</h2><div class="sub">Tap <b>Set done</b> after each set; the rest timer starts on its own.</div>' +
+    '<div id="stFig" class="figbig"></div><div class="now" id="stNow"></div><div class="nowd" id="stNowD"></div>' +
+    '<div class="big" id="stBig">GO</div><div class="bar"><div id="stBar"></div></div>' +
+    '<div class="controls"><button class="btn" id="stDone">Set done</button><button class="btn ghost" id="stSkipRest">Skip rest</button></div></div>';
+  var k = 0;
+  lifts.forEach(function (L, li) {
+    var tag = '';
+    if (L.ss) { var pos = 1; for (var q = li - 1; q >= 0 && lifts[q].ss === L.ss; q--) pos++; tag = '<b class="sstag">' + esc(L.ss + pos) + '</b> '; }
+    h += '<div class="card' + (L.ss ? ' ssc' : '') + '">' + (L.ss && (li === 0 || lifts[li - 1].ss !== L.ss) ? '<div class="sshead">' + ssName(lifts, li) + ' ' + esc(L.ss) + ': do these back to back, then rest</div>' : '') + '<h2 class="lh">' + fig(L.lift, 'th') + '<span>' + tag + esc(L.lift) + '</span>' + swapBtn('strength.' + li) + '</h2><div class="cue"><b>Form:</b> ' + esc(L.cue) + '</div>' +
+      '<div style="margin:12px 0 4px;display:flex;align-items:center;gap:10px"><span class="mn">Working weight (lb)</span><input type="number" id="w' + li + '" placeholder="lbs" value="' + (S.log.weights[L.lift] || '') + '"></div>' +
+      '<div class="small" style="margin-bottom:6px">' + esc(L.note) + '</div>';
+    L.sets.forEach(function (s, si) {
+      k = idx[li + '.' + si];
+      h += '<div class="row" id="st' + k + '"><div class="l"><div class="num">' + (k + 1) + '</div><div><div class="mn">' + esc(s.l) + '</div><div class="md">' + (s.w === 'work' ? 'Working weight' : esc(s.w)) + (s.rest ? ' · rest ' + fmt(s.rest) : '') + '</div></div></div><div class="r">× ' + s.reps + '</div></div>';
+    });
+    h += '</div>';
+  });
+  el('view').innerHTML = h;
+  lifts.forEach(function (L, li) {
+    el('w' + li).oninput = function () { S.log.weights[L.lift] = this.value; };
+  });
+  el('stDone').onclick = function () {
+    beep(880, 0.05); startSession();
+    var r = runner; if (r.i >= r.flat.length) { nextTab(); return; }
+    var cur = r.flat[r.i]; r.i++;
+    if (r.i >= r.flat.length) { stopLoop(); paintST(); markDone('strength'); return; }
+    if (cur.s.rest) { r.rest = cur.s.rest; r.restTotal = cur.s.rest; r.resting = true; stopLoop(); loop = setInterval(tickST, 1000); }
+    paintST();
+  };
+  el('stSkipRest').onclick = function () { runner.resting = false; stopLoop(); goBeep(); paintST(); };
+  paintST();
+}
+function tickST() {
+  var r = runner; r.rest--; tick321(r.rest);
+  if (r.rest <= 0) { r.resting = false; stopLoop(); goBeep(); }
+  paintST();
+}
+function paintST() {
+  var r = runner, lifts = DAYS[S.day].strength;
+  for (var k = 0; k < r.flat.length; k++) el('st' + k).className = 'row' + (k < r.i ? ' fin' : (k === r.i ? ' cur' : ''));
+  if (r.i >= r.flat.length) {
+    el('stFig').innerHTML = ''; el('stFig').removeAttribute('data-k'); el('stNow').textContent = 'Strength done ✓'; el('stNowD').textContent = 'Log your weight above if you haven\'t.';
+    el('stBig').textContent = '✓'; el('stBig').className = 'big'; el('stBar').style.width = '100%';
+    el('stDone').textContent = 'Next section ▶'; el('stSkipRest').disabled = true; return;
+  }
+  var nx = r.flat[r.i], L = lifts[nx.li];
+  if (el('stFig').getAttribute('data-k') !== L.lift) { el('stFig').innerHTML = fig(L.lift, 'lg'); el('stFig').setAttribute('data-k', L.lift); }
+  var wt = nx.s.w === 'work' ? (S.log.weights[L.lift] ? S.log.weights[L.lift] + ' lb' : 'working weight') : nx.s.w;
+  if (r.resting) {
+    el('stNow').textContent = 'Rest'; el('stNowD').textContent = 'Next: ' + L.lift + ' · ' + nx.s.l + ' · ' + wt + ' × ' + nx.s.reps;
+    el('stBig').textContent = fmt(r.rest); el('stBig').className = 'big' + (r.rest <= 3 ? ' warn' : '');
+    el('stBar').style.width = ((r.restTotal - r.rest) / r.restTotal * 100) + '%';
+    el('stDone').disabled = true; el('stSkipRest').disabled = false;
+  } else {
+    el('stNow').textContent = L.lift + ' · ' + nx.s.l; el('stNowD').textContent = wt + ' × ' + nx.s.reps + ' reps';
+    el('stBig').textContent = 'GO'; el('stBig').className = 'big'; el('stBar').style.width = '0';
+    el('stDone').disabled = false; el('stSkipRest').disabled = true; el('stDone').textContent = 'Set done';
+  }
+}
+
+// ---------- WOD ----------
+function renderWod() {
+  var w = DAYS[S.day].wod;
+  if (!w) { el('view').innerHTML = '<div class="card"><h2>No finisher today</h2><div class="sub">Tap ✏️ Edit to add one.</div></div>'; return; }
+  if (w.type === 'intervals') { renderIntervals(w); return; }
+  runner = { w: w, t: 0, on: false, rounds: 0, finished: false, checks: [] };
+  var h = '<div class="card"><h2>WOD: ' + esc(w.name) + '</h2><div class="sub">';
+  if (w.type === 'rounds') h += 'Clock counts up. Tap <b>+ Round</b> after each round; the last round stops the clock. Cap ' + w.cap + ' min.';
+  if (w.type === 'amrap') h += 'Clock counts down from ' + w.minutes + ':00. Tap <b>+ Round</b> after each full round.';
+  if (w.type === 'chipper') h += 'Clock counts up. Check off each piece in order; the last one stops the clock. Cap ' + w.cap + ' min.';
+  if (w.type === 'emom') h += 'One round at the start of every minute. Odd minutes and even minutes alternate.';
+  h += '</div>';
+  if (w.type === 'emom') h += '<div class="now" id="wNow"></div><div class="nowd" id="wNowD"></div>';
+  h += '<div class="big" id="wBig">' + fmt(w.type === 'amrap' || w.type === 'emom' ? w.minutes * 60 : 0) + '</div>';
+  if (w.type === 'rounds') { h += '<div class="dots">'; for (var i = 0; i < w.rounds; i++) h += '<div class="dot" id="dot' + i + '">' + (i + 1) + '</div>'; h += '</div>'; }
+  if (w.type === 'amrap') h += '<div class="now">Rounds: <span id="wRounds">0</span></div>';
+  if (w.type === 'emom') h += '<div class="bar"><div id="wBar"></div></div>';
+  h += '<div class="controls"><button class="btn" id="wGo">Start (3-2-1)</button>';
+  if (w.type === 'rounds' || w.type === 'amrap') h += '<button class="btn green" id="wRound">+ Round</button>';
+  h += '<button class="btn ghost" id="wReset">Reset</button></div></div><div class="card">';
+  if (w.type === 'emom') {
+    h += row('odd', 'Odd minutes', w.odd) + row('even', 'Even minutes', w.even);
+  } else {
+    w.items.forEach(function (m, i) {
+      h += '<div class="row" id="wi' + i + '"><div class="l">' + (w.type === 'chipper' ? '<input type="checkbox" class="chk" id="wc' + i + '">' : '<div class="num">' + (i + 1) + '</div>') + fig(m.n, 'th') +
+        '<div><div class="mn">' + esc(m.n) + '</div><div class="md">' + esc(m.d) + '</div></div></div><div class="rr"><div class="r">' + esc(m.r) + '</div>' + swapBtn('wod.items.' + i) + '</div></div>';
+    });
+  }
+  h += '<div class="cue"><b>Target:</b> ' + esc(w.target) + '<br><b>Scaling:</b> ' + esc(w.scale) + '</div></div>';
+  el('view').innerHTML = h;
+
+  el('wGo').onclick = wodGo;
+  el('wReset').onclick = function () { stopLoop(); renderWod(); };
+  if (el('wRound')) el('wRound').onclick = function () {
+    var r = runner; if (!r.on || r.finished) return; beep(990, 0.1); r.rounds++;
+    if (w.type === 'rounds') { el('dot' + (r.rounds - 1)).className = 'dot on'; if (r.rounds >= w.rounds) wodFinish(); }
+    else el('wRounds').textContent = r.rounds;
+  };
+  if (w.type === 'chipper') w.items.forEach(function (m, i) {
+    el('wc' + i).onchange = function () {
+      el('wi' + i).className = 'row' + (this.checked ? ' fin' : '');
+      if (this.checked) beep(990, 0.1);
+      var all = w.items.every(function (x, j) { return el('wc' + j).checked; });
+      if (all && runner.on) wodFinish();
+    };
+  });
+  function row(id, lbl, m) {
+    return '<div class="row" id="we' + id + '"><div class="l"><div class="num">' + (id === 'odd' ? '1' : '2') + '</div>' + fig(m.n, 'th') + '<div><div class="mn">' + lbl + ': ' + esc(m.n) + '</div><div class="md">' + esc(m.d) + '</div></div></div><div class="rr"><div class="r">' + esc(m.r) + '</div>' + swapBtn('wod.' + id, lbl) + '</div></div>';
+  }
+  paintWod();
+}
+function wodGo() {
+  var r = runner;
+  if (r.finished) { nextTab(); return; }
+  if (r.on) { r.paused = !r.paused; el('wGo').textContent = r.paused ? 'Resume' : 'Pause'; return; }
+  startSession();
+  var c = 3; el('wGo').disabled = true; el('wBig').textContent = c; beep(660, 0.12);
+  var cd = setInterval(function () {
+    c--;
+    if (c > 0) { el('wBig').textContent = c; beep(660, 0.12); return; }
+    clearInterval(cd); goBeep(); r.on = true; r.paused = false;
+    el('wGo').disabled = false; el('wGo').textContent = 'Pause';
+    loop = setInterval(tickWod, 1000); paintWod();
+  }, 1000);
+}
+function tickWod() {
+  var r = runner, w = r.w; if (!r.on || r.paused || r.finished) return;
+  r.t++;
+  if (w.type === 'amrap') { var left = w.minutes * 60 - r.t; tick321(left); if (left <= 0) { goBeep(); wodFinish(); return; } }
+  if (w.type === 'emom') {
+    var total = w.minutes * 60, l2 = total - r.t, inMin = 60 - (r.t % 60);
+    if (l2 <= 0) { goBeep(); wodFinish(); return; }
+    if (inMin === 60) goBeep(); else tick321(inMin);
+  }
+  if ((w.type === 'rounds' || w.type === 'chipper') && r.t >= w.cap * 60) { goBeep(); wodFinish(true); return; }
+  paintWod();
+}
+function wodFinish(capped) {
+  var r = runner, w = r.w; r.finished = true; stopLoop();
+  var res;
+  if (w.type === 'amrap') res = r.rounds + ' rounds';
+  else if (w.type === 'emom') res = 'Completed ' + w.minutes + ' min';
+  else res = capped ? 'Capped at ' + w.cap + ':00' + (w.type === 'rounds' ? ' (' + r.rounds + ' rounds)' : '') : fmt(r.t);
+  S.log.wod = res; paintWod();
+  el('wGo').textContent = 'Next section ▶';
+  if (el('wRound')) el('wRound').disabled = true;
+  markDone('wod');
+}
+function paintWod() {
+  var r = runner, w = r.w;
+  if (w.type === 'amrap') { var left = w.minutes * 60 - r.t; el('wBig').textContent = fmt(left); el('wBig').className = 'big' + (left <= 10 && r.on ? ' warn' : ''); }
+  else if (w.type === 'emom') {
+    var min = Math.floor(r.t / 60) + 1, inMin = 60 - (r.t % 60), odd = min % 2 === 1, m = odd ? w.odd : w.even;
+    if (r.finished) { el('wNow').textContent = 'EMOM done ✓'; el('wNowD').textContent = ''; el('wBig').textContent = '00:00'; el('wBar').style.width = '100%'; return; }
+    el('wNow').textContent = 'Minute ' + Math.min(min, w.minutes) + ' of ' + w.minutes + ': ' + m.r + ' ' + m.n;
+    el('wNowD').textContent = 'Total left ' + fmt(w.minutes * 60 - r.t);
+    el('wBig').textContent = r.on ? fmt(inMin) : fmt(w.minutes * 60);
+    el('wBar').style.width = (r.t / (w.minutes * 60) * 100) + '%';
+    el('weodd').className = 'row' + (r.on && odd ? ' cur' : ''); el('weeven').className = 'row' + (r.on && !odd ? ' cur' : '');
+  } else {
+    el('wBig').textContent = r.finished && S.log.wod && S.log.wod.indexOf('Capped') === 0 ? 'CAP' : fmt(r.t);
+  }
+}
+
+// ---------- INTERVALS (HIIT) ----------
+function ivSeq(w) {
+  var q = [], n = w.items.length;
+  for (var r = 0; r < w.rounds; r++) for (var i = 0; i < n; i++) {
+    q.push({ k: 'work', i: i, r: r, t: w.work });
+    if (!(r === w.rounds - 1 && i === n - 1) && w.rest > 0) q.push({ k: 'rest', i: i, r: r, t: w.rest });
+  }
+  return q;
+}
+function renderIntervals(w) {
+  var q = ivSeq(w), tot = q.reduce(function (a, b) { return a + b.t; }, 0);
+  runner = { w: w, q: q, p: 0, left: q[0].t, on: false, finished: false, el: 0 };
+  var h = '<div class="card"><h2>' + esc(w.name) + '</h2><div class="sub">' + w.work + ' s work, ' + w.rest + ' s rest. ' + w.rounds + ' rounds of ' + w.items.length + ' moves, ' + Math.round(tot / 60) + ' min. Beeps at 3-2-1 before every switch.</div>' +
+    '<div style="text-align:center"><span class="ivl work" id="ivTag">READY</span></div>' +
+    '<div id="ivFig" class="figbig"></div><div class="now" id="ivNow"></div><div class="nowd" id="ivNowD"></div>' +
+    '<div class="big" id="ivBig">' + fmt(q[0].t) + '</div><div class="bar"><div id="ivBar"></div></div>' +
+    '<div class="controls"><button class="btn" id="ivGo">Start (3-2-1)</button><button class="btn ghost" id="ivSkip">Skip ▶</button><button class="btn ghost" id="ivReset">Reset</button></div></div><div class="card">';
+  w.items.forEach(function (m, i) {
+    h += '<div class="row" id="wi' + i + '"><div class="l"><div class="num">' + (i + 1) + '</div>' + fig(m.n, 'th') + '<div><div class="mn">' + esc(m.n) + '</div><div class="md">' + esc(m.d) + '</div></div></div><div class="rr"><div class="r">' + w.work + 's</div>' + swapBtn('wod.items.' + i) + '</div></div>';
+  });
+  h += '<div class="cue"><b>Target:</b> ' + esc(w.target || '') + '<br><b>Scaling:</b> ' + esc(w.scale || '') + '</div></div>';
+  el('view').innerHTML = h;
+  el('ivReset').onclick = function () { stopLoop(); renderIntervals(w); };
+  el('ivSkip').onclick = function () { if (runner.on) ivNext(); };
+  el('ivGo').onclick = function () {
+    var r = runner;
+    if (r.finished) { nextTab(); return; }
+    if (r.on) { r.paused = !r.paused; el('ivGo').textContent = r.paused ? 'Resume' : 'Pause'; return; }
+    startSession(); var c = 3; el('ivGo').disabled = true; el('ivBig').textContent = c; beep(660, 0.12);
+    var cd = setInterval(function () {
+      c--; if (c > 0) { el('ivBig').textContent = c; beep(660, 0.12); return; }
+      clearInterval(cd); goBeep(); r.on = true; r.paused = false; el('ivGo').disabled = false; el('ivGo').textContent = 'Pause';
+      loop = setInterval(ivTick, 1000); paintIV();
+    }, 1000);
+  };
+  paintIV();
+}
+function ivTick() {
+  var r = runner; if (!r.on || r.paused || r.finished) return;
+  r.left--; r.el++; tick321(r.left);
+  if (r.left <= 0) { ivNext(); return; }
+  paintIV();
+}
+function ivNext() {
+  var r = runner; r.p++;
+  if (r.p >= r.q.length) {
+    r.finished = true; stopLoop(); goBeep(); S.log.wod = 'Completed ' + r.w.name; markDone('wod');
+    el('ivTag').textContent = 'DONE ✓'; el('ivTag').className = 'ivl work'; el('ivNow').textContent = 'Intervals done ✓'; el('ivNowD').textContent = '';
+    el('ivBig').textContent = '00:00'; el('ivBar').style.width = '100%'; el('ivGo').textContent = 'Next section ▶'; el('ivFig').innerHTML = ''; el('ivFig').removeAttribute('data-k'); return;
+  }
+  r.left = r.q[r.p].t; goBeep(); paintIV();
+}
+function paintIV() {
+  var r = runner, w = r.w, s = r.q[r.p], m = w.items[s.i], nx = r.q[r.p + 1];
+  var show = s.k === 'rest' && nx ? w.items[nx.i] : m;
+  if (el('ivFig').getAttribute('data-k') !== show.n) { el('ivFig').innerHTML = fig(show.n, 'lg'); el('ivFig').setAttribute('data-k', show.n); }
+  el('ivTag').textContent = !r.on ? 'READY' : (s.k === 'work' ? 'WORK' : 'REST'); el('ivTag').className = 'ivl ' + (s.k === 'work' || !r.on ? 'work' : 'rest');
+  el('ivNow').textContent = s.k === 'work' ? m.n : 'Rest · next: ' + show.n;
+  el('ivNowD').textContent = 'Round ' + (s.r + 1) + ' of ' + w.rounds + ' · ' + (s.k === 'work' ? m.d : show.d);
+  el('ivBig').textContent = fmt(r.left); el('ivBig').className = 'big' + (r.left <= 3 && r.on ? ' warn' : '');
+  el('ivBar').style.width = ((s.t - r.left) / s.t * 100) + '%';
+  for (var i = 0; i < w.items.length; i++) el('wi' + i).className = 'row' + (r.on && i === s.i && s.k === 'work' ? ' cur' : '');
+}
+
+// ---------- SUMMARY ----------
+function renderSummary() {
+  var d = DAYS[S.day], wts = [];
+  if (d.strength) d.strength.forEach(function (L) { wts.push([L.lift, S.log.weights[L.lift] ? S.log.weights[L.lift] + ' lb' : '—']); });
+  var h = '<div class="card"><h2>Session summary · ' + esc(d.title) + '</h2><div class="sub">Sections done: ' +
+    (Object.keys(S.done).length) + ' of ' + (tabList().length - 1) + '</div><div class="sumgrid">' +
+    '<div class="sumbox"><div class="k">Total time</div><div class="v">' + fmt(S.sess) + '</div></div>' +
+    '<div class="sumbox"><div class="k">WOD result</div><div class="v">' + esc(S.log.wod || '—') + '</div></div>';
+  wts.forEach(function (x) { h += '<div class="sumbox"><div class="k">' + esc(x[0]) + '</div><div class="v">' + esc(x[1]) + '</div></div>'; });
+  h += '</div><div class="mn" style="margin:8px 0 4px">Notes</div><textarea id="notes" placeholder="How it felt, what to change">' + esc(S.log.notes || '') + '</textarea>' +
+    '<div class="controls"><button class="btn dark" id="save">Finish &amp; save</button><button class="btn ghost" id="copy">Send results to MausBot</button><span id="cpd"></span></div>' +
+    '<div class="small" style="text-align:center">Send puts your results in the chat box; press send to get next week\'s numbers.</div></div>';
+  var hist = store('hist_' + S.day) || [];
+  h += '<div class="card"><h2>History · ' + esc(d.short) + '</h2><div class="hist">' +
+    (hist.length ? hist.slice().reverse().map(function (x) { return '<div>' + esc(x) + '</div>'; }).join('') : '<span class="small">No saved sessions yet.</span>') + '</div></div>';
+  el('view').innerHTML = h;
+  el('notes').oninput = function () { S.log.notes = this.value; };
+  el('save').onclick = function () {
+    S.sessOn = false; el('sessBtn').textContent = 'Resume';
+    var line = resultText(); var hs = store('hist_' + S.day) || []; hs.push(line); store('hist_' + S.day, hs.slice(-12));
+    markDone('summary'); renderSummary(); goBeep();
+  };
+  el('copy').onclick = function () {
+    var t = 'My workout results: ' + resultText();
+    try { if (window.mausbot && mausbot.send) { mausbot.send(t); el('cpd').innerHTML = '<span class="copied">In your chat box ✓</span>'; return; } } catch (e) {}
+    try { navigator.clipboard.writeText(t); el('cpd').innerHTML = '<span class="copied">Copied ✓</span>'; } catch (e) {}
+  };
+}
+function resultText() {
+  var d = DAYS[S.day], parts = [new Date().toLocaleDateString() + ' ' + d.title, 'time ' + fmt(S.sess)];
+  if (d.strength) d.strength.forEach(function (L) { parts.push(L.lift + ' ' + (S.log.weights[L.lift] ? S.log.weights[L.lift] + ' lb' : '—')); });
+  parts.push('WOD ' + (S.log.wod || '—'));
+  if (S.log.notes) parts.push('notes: ' + S.log.notes);
+  return parts.join(' · ');
+}
+
+// ---------- EXERCISE PICTURES ----------
+// joints: head, neck, hip, knee1, foot1, knee2, foot2, elbow1, hand1, elbow2, hand2
+var SD = [50,14, 50,22, 50,50, 50,70,50,90, 50,70,50,90, 51,36,51,50, 49,36,49,50];
+var SQB = [56,32, 50,40, 38,66, 56,72,52,90, 56,72,52,90, 63,40,77,40, 63,40,77,40];
+var HNG = [65,40, 58,46, 36,62, 50,72,50,90, 50,72,50,90, 58,63,58,80, 58,63,58,80];
+var OVH = [50,14, 50,22, 50,50, 50,70,50,90, 50,70,50,90, 51,8,51,-6, 51,8,51,-6];
+var PLK = [80,64, 72,70, 46,76, 30,82,14,90, 30,82,14,90, 72,80,72,90, 72,80,72,90];
+var HUG = [50,14, 50,22, 50,50, 50,70,50,90, 50,70,50,90, 60,42,66,32, 58,42,64,32];
+var POSES = {
+  squat: [[[50,14, 50,22, 50,50, 51,70,50,90, 49,70,50,90, 63,23,77,24, 63,23,77,24]], [SQB]],
+  kbdl: [[HNG, [['k',58,86]]], [SD, [['k',51,56]]]],
+  deadlift: [[HNG, [['p',58,81]]], [SD, [['p',51,52]]]],
+  lunge: [[SD], [[50,26, 50,34, 50,62, 64,72,66,90, 44,84,28,90, 51,48,51,62, 49,48,49,62]]],
+  bridge: [[[18,82, 26,86, 52,88, 66,72,74,90, 66,72,74,90, 36,90,46,91, 36,90,46,91]], [[18,82, 26,86, 50,72, 68,70,72,90, 68,70,72,90, 36,90,46,91, 36,90,46,91]]],
+  jacks: [[[50,14,50,22,50,50, 48,70,47,90, 52,70,53,90, 45,35,42,49, 55,35,58,49]], [[50,14,50,22,50,50, 43,70,36,90, 57,70,64,90, 40,12,34,0, 60,12,66,0]]],
+  circles: [[[50,14,50,22,50,50, 48,70,47,90, 52,70,53,90, 37,23,24,23, 63,23,76,23]], [[50,14,50,22,50,50, 48,70,47,90, 52,70,53,90, 39,13,30,3, 61,13,70,3]]],
+  swing: [[[67,36, 60,40, 38,56, 48,72,50,90, 48,72,50,90, 54,54,47,64, 54,54,47,64], [['k',45,70]]], [[50,14,50,22,50,50, 50,70,50,90, 50,70,50,90, 63,21,77,18, 63,21,77,18], [['k',82,16]]]],
+  bagshoulder: [[HNG, [['b',60,83,10,7]]], [[50,14,50,22,50,50, 50,70,50,90, 50,70,50,90, 60,34,58,22, 58,34,56,22], [['b',42,20,10,6]]]],
+  bagclean: [[HNG, [['b',60,83,10,7]]], [HUG, [['b',60,36,9,9]]]],
+  bearhug: [[[50,14,50,22,50,50, 56,70,60,90, 46,70,40,90, 60,42,66,32, 58,42,64,32], [['b',60,36,9,9]]], [[50,14,50,22,50,50, 46,70,40,90, 56,70,60,90, 60,42,66,32, 58,42,64,32], [['b',60,36,9,9]]]],
+  bearhold: [[HUG, [['b',60,36,9,9]]]],
+  run: [[[56,14, 54,22, 50,50, 62,62,58,82, 44,70,36,88, 60,34,68,28, 44,34,40,44]], [[56,14, 54,22, 50,50, 44,70,36,88, 62,62,58,82, 44,34,40,44, 60,34,68,28]]],
+  couch: [[[52,36, 52,44, 52,72, 66,72,68,90, 40,90,30,70, 58,58,64,70, 56,58,62,70], [['w',28]]]],
+  ham: [[[58,62, 50,70, 30,88, 50,88,72,88, 50,88,72,88, 60,78,70,84, 60,78,70,84]]],
+  pigeon: [[[54,46, 52,54, 46,80, 60,86,46,90, 26,88,8,90, 56,68,60,89, 50,68,54,89]]],
+  child: [[[74,84, 64,80, 40,82, 58,90,36,90, 58,90,36,90, 80,89,94,89, 80,89,94,89]]],
+  pushup: [[PLK], [[80,78, 72,84, 46,84, 30,87,14,90, 30,87,14,90, 64,78,72,90, 64,78,72,90]]],
+  lmrot: [[[50,14,50,22,50,50, 47,70,44,90, 53,70,56,90, 58,30,68,18, 60,32,68,18], [['l',50,92,69,16]]], [[50,14,50,22,50,50, 47,70,44,90, 53,70,56,90, 42,30,32,18, 40,32,32,18], [['l',50,92,31,16]]]],
+  cleanpress: [[[50,14, 50,22, 50,50, 50,70,50,90, 50,70,50,90, 58,34,57,22, 58,34,57,22], [['p',60,22]]], [OVH, [['p',51,-7]]]],
+  thruster: [[[56,32, 50,40, 38,66, 56,72,52,90, 56,72,52,90, 60,50,60,38, 58,50,58,38], [['d',60,36]]], [OVH, [['d',51,-8]]]],
+  lmpress: [[[50,14,50,22,50,50, 52,70,54,90, 46,70,42,90, 56,36,58,24, 54,36,56,24], [['l',4,90,58,24]]], [[52,14, 51,22, 50,50, 52,70,54,90, 46,70,42,90, 62,12,72,2, 60,12,70,2], [['l',4,90,72,2]]]],
+  lmsquat: [[[56,32, 50,40, 38,66, 56,72,52,90, 56,72,52,90, 58,50,60,42, 58,50,60,42], [['l',4,90,60,42]]], [[52,14, 51,22, 50,50, 50,70,50,90, 50,70,50,90, 62,12,72,2, 62,12,72,2], [['l',4,90,72,2]]]],
+  burpee: [[PLK], [[50,8, 50,16, 50,44, 50,64,50,84, 50,64,50,84, 50,2,50,-12, 50,2,50,-12]]],
+  door: [[[52,14, 51,22, 50,50, 50,70,50,90, 50,70,52,90, 38,22,38,8, 50,36,52,50], [['w',36]]]],
+  tri: [[[50,14,50,22,50,50, 50,70,50,90, 50,70,50,90, 52,-4,42,8, 44,10,52,-2]]],
+  wrist: [[[50,14,50,22,50,50, 50,70,50,90, 50,70,50,90, 63,24,77,24, 60,32,74,22]]],
+  thread: [[[72,82, 64,74, 40,72, 40,90,24,90, 40,90,24,90, 64,82,64,90, 56,86,46,90]]],
+  dbrow: [[[72,40, 64,44, 38,56, 48,72,50,90, 48,72,50,90, 64,58,64,72, 64,58,64,72], [['d',64,74]]], [[72,40, 64,44, 38,56, 48,72,50,90, 48,72,50,90, 52,42,58,56, 64,58,64,72], [['d',58,58]]]],
+  pendlay: [[[72,48, 64,50, 36,54, 46,72,48,90, 46,72,48,90, 64,64,64,78, 64,64,64,78], [['p',64,81]]], [[72,48, 64,50, 36,54, 46,72,48,90, 46,72,48,90, 52,46,60,58, 52,46,60,58], [['p',60,60]]]],
+  curl: [[[50,14,50,22,50,50, 50,70,50,90, 50,70,50,90, 51,38,54,52, 51,38,54,52], [['s',55,54]]], [[50,14,50,22,50,50, 50,70,50,90, 50,70,50,90, 51,38,60,26, 51,38,60,26], [['s',61,25]]]],
+  renegade: [[PLK, [['d',72,88]]], [[80,64, 72,70, 46,76, 30,82,14,90, 30,82,14,90, 72,80,72,90, 62,64,68,76], [['d',72,88], ['d',68,78]]]],
+  snatch: [[HNG, [['d',58,84]]], [[50,14,50,22,50,50, 50,70,50,90, 50,70,50,90, 51,8,51,-6, 49,36,49,50], [['d',51,-8]]]],
+  bagover: [[[56,32, 50,40, 38,66, 56,72,52,90, 56,72,52,90, 60,52,66,58, 58,52,64,58], [['b',62,60,10,8]]], [[50,14,50,22,50,50, 50,70,50,90, 50,70,50,90, 50,6,42,0, 52,6,44,0], [['b',32,-6,10,7]]]],
+  lat: [[[72,46, 64,48, 40,52, 40,70,40,90, 40,70,40,90, 78,48,90,48, 78,48,90,48], [['w',92]]]],
+  bic: [[[52,14, 51,22, 50,50, 50,70,50,90, 50,70,52,90, 38,28,24,32, 50,36,52,50], [['w',22]]]],
+  hangclean: [[[60,19, 56,26, 44,52, 52,70,50,90, 52,70,50,90, 56,40,56,56, 56,40,56,56], [['p',56,58]]], [[50,24, 48,32, 42,60, 54,72,50,90, 54,72,50,90, 58,40,56,30, 58,40,56,30], [['p',58,30]]]],
+  jerk: [[[50,22, 50,30, 48,58, 56,72,50,90, 56,72,50,90, 58,38,56,28, 58,38,56,28], [['p',58,28]]], [[52,20, 50,28, 48,56, 56,72,50,90, 56,72,50,90, 51,12,51,-4, 51,12,51,-4], [['p',51,-5]]]]
+};
+function figKey(name) {
+  var n = String(name || '').toLowerCase(), has = function (s) { return n.indexOf(s) >= 0; };
+  if (has('jump squat')) return 'jumpsq';
+  if (has('box jump') || has('vertical jump') || has('tuck jump')) return 'jumpsq';
+  if (has('rack pull')) return 'deadlift';
+  if (has('back extension')) return 'goodmorning';
+  if (has('pull-through') || has('pull through')) return 'swing';
+  if (has('hip thrust')) return 'bridge';
+  if (has('calf')) return 'calf';
+  if (has('bench dip') || has('triceps dip') || has('tricep dip')) return 'pushup';
+  if (has('front raise') || has('lu raise')) return 'lateral';
+  if (has('face pull')) return 'dbrow';
+  if (has('copenhagen')) return 'sideplank';
+  if (has('bird dog')) return 'deadbug';
+  if (has('v-up') || has('v up') || has('bicycle') || has('reverse crunch')) return 'situp';
+  if (has('flutter') || has('hollow') || has('dragon flag')) return 'hollow';
+  if (has('side bend')) return 'twist';
+  if (has('hip circle')) return 'circles';
+  if (has('band pull-apart') || has('band pull apart')) return 'lateral';
+  if (has('shoulder dislocate')) return 'circles';
+  if (has('ankle rock')) return 'calf';
+  if (has('toy soldier')) return 'legswing';
+  if (has('hip flexor')) return 'couch';
+  if (has('90/90')) return 'pigeon';
+  if (has('butterfly') || has('frog stretch') || has('puppy dog') || has('downward dog')) return 'child';
+  if (has('forward fold')) return 'ham';
+  if (has('superman')) return 'goodmorning';
+  if (has('thoracic rotation')) return 'thread';
+  if (has('marching')) return 'legswing';
+  if (has('sprawl')) return 'burpee';
+  if (has('lateral shuffle') || has('skater') || has('butt kick') || has('stair sprint')) return 'run';
+  if (has('shadow boxing')) return 'circles';
+  if (has('twist')) return 'twist';
+  if (has('cross-body') || has('cross body')) return 'bic';
+  if (has('thruster')) return 'thruster';
+  if (has('landmine') && has('squat')) return 'lmsquat';
+  if (has('landmine') && has('press')) return 'lmpress';
+  if (has('landmine')) return 'lmrot';
+  if (has('renegade')) return 'renegade';
+  if (has('pendlay')) return 'pendlay';
+  if (has('row')) return 'dbrow';
+  if (has('curl')) return 'curl';
+  if (has('snatch')) return 'snatch';
+  if (has('over shoulder') || has('over-shoulder')) return 'bagover';
+  if (has('to-shoulder') || has('to shoulder')) return 'bagshoulder';
+  if (has('sandbag clean')) return 'bagclean';
+  if (has('bear') && has('hold')) return 'bearhold';
+  if (has('bear') || has('carry')) return 'bearhug';
+  if (has('hang') && has('clean')) return 'hangclean';
+  if (has('jerk')) return 'jerk';
+  if (has('clean') || has('press')) return 'cleanpress';
+  if (has('swing')) return 'swing';
+  if (has('deadlift') && (has('kb') || has('kettlebell'))) return 'kbdl';
+  if (has('deadlift')) return 'deadlift';
+  if (has('lunge')) return 'lunge';
+  if (has('bridge')) return 'bridge';
+  if (has('jumping jack')) return 'jacks';
+  if (has('arm circle')) return 'circles';
+  if (has('push-up') || has('pushup') || has('push up')) return 'pushup';
+  if (has('burpee')) return 'burpee';
+  if (has('squat')) return 'squat';
+  if (/\brun/.test(n)) return 'run';
+  if (has('couch')) return 'couch';
+  if (has('hamstring')) return 'ham';
+  if (has('pigeon')) return 'pigeon';
+  if (has('child')) return 'child';
+  if (has('doorway') || has('chest stretch')) return 'door';
+  if (has('tricep')) return 'tri';
+  if (has('wrist')) return 'wrist';
+  if (has('thread')) return 'thread';
+  if (has('lat stretch')) return 'lat';
+  if (has('bicep')) return 'bic';
+  return null;
+}
+var KT = 'keyTimes="0;0.15;0.5;0.65;1" calcMode="spline" keySplines="0 0 1 1;.45 0 .55 1;0 0 1 1;.45 0 .55 1" dur="2.4s" repeatCount="indefinite"';
+function anA(attr, va, vb) { return (vb === undefined || va === vb) ? '' : '<animate attributeName="' + attr + '" values="' + va + ';' + va + ';' + vb + ';' + vb + ';' + va + '" ' + KT + '/>'; }
+function drawFig(A, B) {
+  var s = '';
+  function seg(i, j, c, w) {
+    return '<line x1="' + A[i] + '" y1="' + A[i + 1] + '" x2="' + A[j] + '" y2="' + A[j + 1] + '" stroke="' + c + '" stroke-width="' + w + '" stroke-linecap="round">' +
+      (B ? anA('x1', A[i], B[i]) + anA('y1', A[i + 1], B[i + 1]) + anA('x2', A[j], B[j]) + anA('y2', A[j + 1], B[j + 1]) : '') + '</line>';
+  }
+  function dot(i, r, c, dx, dy) {
+    dx = dx || 0; dy = dy || 0;
+    return '<circle cx="' + (A[i] + dx) + '" cy="' + (A[i + 1] + dy) + '" r="' + r + '" fill="' + c + '">' +
+      (B ? anA('cx', A[i] + dx, B[i] + dx) + anA('cy', A[i + 1] + dy, B[i + 1] + dy) : '') + '</circle>';
+  }
+  return { seg: seg, dot: dot };
+}
+function propArt(p) {
+  var t = p[0], x = p[1], y = p[2], D = '#2f3447';
+  if (t === 'p' || t === 's') { var r = t === 'p' ? 9.5 : 5.5; return '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + D + '"/><circle cx="' + x + '" cy="' + y + '" r="' + (r - 2) + '" fill="none" stroke="#e63946" stroke-width="1.2"/><circle cx="' + x + '" cy="' + y + '" r="2.2" fill="#d9dde5"/>'; }
+  if (t === 'k') return '<path d="M' + (x - 3.6) + ' ' + (y - 2.5) + ' C' + (x - 4) + ' ' + (y - 10) + ' ' + (x + 4) + ' ' + (y - 10) + ' ' + (x + 3.6) + ' ' + (y - 2.5) + '" fill="none" stroke="' + D + '" stroke-width="2.2"/><circle cx="' + x + '" cy="' + (y + 1) + '" r="6" fill="' + D + '"/><circle cx="' + (x - 2) + '" cy="' + (y - 1) + '" r="1.5" fill="#6b7389"/>';
+  if (t === 'd') return '<line x1="' + (x - 6) + '" y1="' + y + '" x2="' + (x + 6) + '" y2="' + y + '" stroke="#a3a9b6" stroke-width="2.2"/><rect x="' + (x - 9) + '" y="' + (y - 4.5) + '" width="5" height="9" rx="1.5" fill="' + D + '"/><rect x="' + (x + 4) + '" y="' + (y - 4.5) + '" width="5" height="9" rx="1.5" fill="' + D + '"/>';
+  if (t === 'x') return '<rect x="' + x + '" y="' + y + '" width="' + p[3] + '" height="' + p[4] + '" rx="2" fill="#c9a77c"/><rect x="' + x + '" y="' + y + '" width="' + p[3] + '" height="3" fill="#a9875c"/>';
+  if (t === 'b') return '<rect x="' + (x - p[3]) + '" y="' + (y - p[4]) + '" width="' + 2 * p[3] + '" height="' + 2 * p[4] + '" rx="' + Math.min(p[3], p[4]) * 0.7 + '" fill="#7d6b47"/><line x1="' + (x - p[3] * 0.4) + '" y1="' + (y - p[4]) + '" x2="' + (x - p[3] * 0.4) + '" y2="' + (y + p[4]) + '" stroke="#5e5034" stroke-width="1.6"/><line x1="' + (x + p[3] * 0.4) + '" y1="' + (y - p[4]) + '" x2="' + (x + p[3] * 0.4) + '" y2="' + (y + p[4]) + '" stroke="#5e5034" stroke-width="1.6"/>';
+  return '';
+}
+function propsSvg(pa, pb, layer) {
+  pa = pa || []; pb = pb || []; var s = '', n = Math.max(pa.length, pb.length), two = pb.length > 0 || false;
+  for (var i = 0; i < n; i++) {
+    var a = pa[i], b = pb[i];
+    if (a && b && a[0] === b[0]) {
+      if ((a[0] === 'w' || a[0] === 'x') !== (layer === 'back')) continue;
+      if (a[0] === 'l') { s += landmine(a, b); continue; }
+      if (a[0] === 'w') { s += wall(a[1]); continue; }
+      var dx = b[1] - a[1], dy = b[2] - a[2];
+      s += '<g>' + propArt(a) + ((dx || dy) ? '<animateTransform attributeName="transform" type="translate" values="0 0;0 0;' + dx + ' ' + dy + ';' + dx + ' ' + dy + ';0 0" ' + KT + '/>' : '') + '</g>';
+    } else {
+      [[a, '1;1;0;0;1'], [b, '0;0;1;1;0']].forEach(function (q) {
+        var p = q[0]; if (!p) return;
+        if ((p[0] === 'w' || p[0] === 'x') !== (layer === 'back')) return;
+        var art = p[0] === 'l' ? landmine(p) : p[0] === 'w' ? wall(p[1]) : propArt(p);
+        s += two ? '<g opacity="' + q[1].split(';')[0] + '">' + art + '<animate attributeName="opacity" values="' + q[1] + '" ' + KT + '/></g>' : art;
+      });
+    }
+  }
+  return s;
+}
+function landmine(a, b) {
+  var tx = function (p) { return p[1] + (p[3] - p[1]) * 0.86; }, ty = function (p) { return p[2] + (p[4] - p[2]) * 0.86; };
+  var s = '<rect x="' + (a[1] - 3) + '" y="' + (a[2] - 3) + '" width="6" height="4" rx="1" fill="#2f3447"/>';
+  s += '<line x1="' + a[1] + '" y1="' + a[2] + '" x2="' + a[3] + '" y2="' + a[4] + '" stroke="#8d93a0" stroke-width="2.6" stroke-linecap="round">' + (b ? anA('x2', a[3], b[3]) + anA('y2', a[4], b[4]) : '') + '</line>';
+  s += '<g><circle cx="' + tx(a) + '" cy="' + ty(a) + '" r="6.5" fill="#2f3447"/><circle cx="' + tx(a) + '" cy="' + ty(a) + '" r="2" fill="#d9dde5"/>' +
+    (b ? '<animateTransform attributeName="transform" type="translate" values="0 0;0 0;' + (tx(b) - tx(a)) + ' ' + (ty(b) - ty(a)) + ';' + (tx(b) - tx(a)) + ' ' + (ty(b) - ty(a)) + ';0 0" ' + KT + '/>' : '') + '</g>';
+  return s;
+}
+function wall(x) { return '<rect x="' + (x - 3) + '" y="-24" width="6" height="116" fill="#dfe3ea"/>'; }
+function fig(name, size, still) {
+  var k = figKey(name), P = k && POSES[k];
+  if (!P) return size === 'th' ? '<span class="fig th none"></span>' : '';
+  if (still && P[1]) P = [P[1]];
+  var A = P[0][0], B = (P[1] && !still) ? P[1][0] : null, f = drawFig(A, B), seg = f.seg, dot = f.dot;
+  var SK = '#e8b48a', SK2 = '#c98f66', TOP = '#2a9d8f', SH = '#264653', SH2 = '#1b323c', SHOE = '#e76f51', SHOE2 = '#b9533a';
+  var pa = P[0][1], pb = (P[1] && !still) ? P[1][1] : null;
+  var s = '<svg class="fig ' + size + '" viewBox="0 -24 100 118" aria-label="' + esc(name) + '">';
+  s += propsSvg(pa, pb, 'back');
+  s += '<ellipse cx="' + A[4] + '" cy="92" rx="22" ry="2.6" fill="#000" opacity=".08">' + (B ? anA('cx', A[4], B[4]) : '') + '</ellipse>';
+  s += '<line x1="-10" y1="92.5" x2="110" y2="92.5" stroke="#d5d9e2" stroke-width="1.5"/>';
+  // far side limbs
+  s += seg(4, 10, SH2, 8) + seg(10, 12, SK2, 6) + dot(12, 3.2, SHOE2, 1.5, 0);
+  s += seg(2, 18, SK2, 5.5) + seg(18, 20, SK2, 4.6) + dot(20, 2.8, SK2);
+  s += propsSvg(pa, pb, 'front');
+  // torso, near leg, head, near arm
+  s += seg(2, 4, TOP, 12);
+  s += seg(4, 6, SH, 8.5) + seg(6, 8, SK, 6.2) + dot(8, 3.4, SHOE, 1.5, 0);
+  s += dot(0, 7, SK) + dot(0, 7, '#3a2a20', 0, -2.4).replace('r="7"', 'r="5.2"') + dot(0, 6.2, SK, 0, 0.6);
+  s += seg(2, 14, SK, 5.8) + seg(14, 16, SK, 4.8) + dot(16, 3, SK);
+  return s + '</svg>';
+}
+
+
+
+// ---------- MORE EXERCISES: extra drawings ----------
+(function () {
+  var SDv = [50,14,50,22,50,50,50,70,50,90,50,70,50,90,51,36,51,50,49,36,49,50];
+  var WK1 = [50,14,50,22,50,50, 57,70,60,90, 43,70,40,90, 51,36,51,50, 49,36,49,50];
+  var WK2 = [50,14,50,22,50,50, 43,70,40,90, 57,70,60,90, 51,36,51,50, 49,36,49,50];
+  var PLKv = [80,64,72,70,46,76,30,82,14,90,30,82,14,90,72,80,72,90,72,80,72,90];
+  var BACK = [80,84,72,86,46,86,34,72,24,90,34,72,24,90];
+  var P2 = {
+    goblet: [[[50,14,50,22,50,50,50,70,50,90,50,70,50,90,56,35,60,28,56,35,60,28], [['k',63,30]]], [[56,32,50,40,38,66,56,72,52,90,56,72,52,90,54,52,60,46,54,52,60,46], [['k',63,48]]]],
+    bagsquat: [[[50,14,50,22,50,50,50,70,50,90,50,70,50,90,58,38,64,30,58,38,64,30], [['b',61,34,8,8]]], [[56,32,50,40,38,66,56,72,52,90,56,72,52,90,58,54,64,46,58,54,64,46], [['b',61,50,8,8]]]],
+    stepup: [[[50,14,50,22,50,50, 62,60,64,76, 50,70,50,90, 51,36,51,50,49,36,49,50], [['x',54,76,24,16],['d',51,52]]], [[62,0,62,8,62,36, 63,56,64,76, 58,54,56,70, 63,22,63,36,61,22,61,36], [['x',54,76,24,16],['d',63,38]]]],
+    sldl: [[SDv, [['k',51,57]]], [[76,46,68,50,42,54, 44,72,44,90, 24,54,6,54, 68,62,68,76, 66,62,66,74], [['k',68,81]]]],
+    jumpsq: [[[56,32,50,40,38,66,56,72,52,90,56,72,52,90,44,52,36,60,44,52,36,60]], [[50,2,50,10,50,38,50,58,50,78,50,58,50,78,58,0,62,-12,58,0,62,-12]]],
+    wallsit: [[[32,30,32,38,32,66,52,66,52,90,52,66,52,90,36,51,46,62,36,51,46,62], [['w',26]]]],
+    calf: [[SDv, [['d',51,52]]], [[50,9,50,17,50,45,50,65,51,87,50,65,51,87,51,31,51,45,49,31,49,45], [['d',51,47]]]],
+    floorpress: [[BACK.concat([66,90,66,76,66,90,66,76]), [['d',66,74]]], [BACK.concat([72,72,72,58,72,72,72,58]), [['d',72,56]]]],
+    skull: [[BACK.concat([72,72,72,58,72,72,72,58]), [['s',72,56]]], [BACK.concat([72,72,82,76,72,72,82,76]), [['s',84,76]]]],
+    lateral: [[[50,14,50,22,50,50,47,70,46,90,53,70,54,90,44,35,42,49,56,35,58,49], [['d',42,51],['d',58,51]]], [[50,14,50,22,50,50,47,70,46,90,53,70,54,90,37,24,24,24,63,24,76,24], [['d',24,24],['d',76,24]]]],
+    pike: [[[70,78,64,72,48,52,36,71,24,90,36,71,24,90,68,82,72,90,68,82,72,90]], [[74,86,66,80,48,54,36,72,24,90,36,72,24,90,62,84,72,90,62,84,72,90]]],
+    lmrow: [[[65,40,58,46,36,62,50,72,50,90,50,72,50,90,58,63,58,80,58,63,58,80], [['l',4,90,60,82]]], [[65,40,58,46,36,62,50,72,50,90,50,72,50,90,48,58,56,66,48,58,56,66], [['l',4,90,58,68]]]],
+    highpull: [[[65,40,58,46,36,62,50,72,50,90,50,72,50,90,58,63,58,80,58,63,58,80], [['k',58,86]]], [[50,14,50,22,50,50,50,70,50,90,50,70,50,90,60,18,55,26,60,18,55,26], [['k',55,32]]]],
+    shrug: [[SDv, [['d',51,52]]], [[50,10,50,18,50,50,50,70,50,90,50,70,50,90,51,32,51,46,49,32,49,46], [['d',51,48]]]],
+    goodmorning: [[[50,14,50,22,50,50,50,70,50,90,50,70,50,90,44,30,50,22,44,30,50,22], [['p',50,22]]], [[72,44,64,48,38,56,42,74,44,90,42,74,44,90,58,40,64,46,58,40,64,46], [['p',64,46]]]],
+    farmer: [[WK1, [['k',51,56]]], [WK2, [['k',51,56]]]],
+    ohcarry: [[[50,14,50,22,50,50,57,70,60,90,43,70,40,90,51,8,51,-6,49,36,49,50], [['k',51,-4]]], [[50,14,50,22,50,50,43,70,40,90,57,70,60,90,51,8,51,-6,49,36,49,50], [['k',51,-4]]]],
+    plank: [[[80,72,72,76,46,80,30,85,14,90,30,85,14,90,72,90,84,90,72,90,84,90]]],
+    sideplank: [[[80,56,74,62,48,78,30,85,14,90,30,85,14,90,74,78,84,90,74,48,74,34]]],
+    hollow: [[[84,76,76,80,50,88,32,84,14,80,32,84,14,80,86,72,96,66,86,72,96,66]]],
+    situp: [[BACK.concat([84,88,96,88,84,88,96,88])], [[36,53,40,60,46,86,34,72,24,90,34,72,24,90,32,66,24,70,32,66,24,70]]],
+    twist: [[[66,56,62,63,50,88,34,74,20,84,34,74,20,84,66,76,72,84,66,76,72,84], [['s',73,84]]], [[66,56,62,63,50,88,34,74,20,84,34,74,20,84,56,74,48,82,56,74,48,82], [['s',47,82]]]],
+    deadbug: [[[80,86,72,88,46,88,46,70,30,70,46,70,30,70,72,76,72,62,72,76,72,62]], [[80,86,72,88,46,88,30,84,12,86,46,70,30,70,84,86,96,86,72,76,72,62]]],
+    climber: [[[80,64,72,70,46,76,62,82,54,90,30,82,14,90,72,80,72,90,72,80,72,90]], [[80,64,72,70,46,76,30,82,14,90,62,82,54,90,72,80,72,90,72,80,72,90]]],
+    tgu: [[[80,86,72,88,46,88,40,72,30,90,28,88,10,88,72,74,72,60,62,90,52,90], [['k',72,56]]], [[58,56,56,64,46,88,40,72,30,90,28,88,10,88,58,50,60,36,48,77,40,90], [['k',60,32]]]],
+    crawl: [[[74,60,66,64,40,62,48,78,32,90,52,78,38,90,70,76,76,90,64,76,62,90]], [[74,60,66,64,40,62,52,78,38,90,48,78,32,90,64,76,62,90,70,76,76,90]]],
+    inchworm: [[[58,86,56,78,46,52,47,71,48,90,47,71,48,90,58,84,62,90,58,84,62,90]], [PLKv]],
+    legswing: [[[50,14,50,22,50,50,60,68,70,85,50,70,50,90,51,36,51,50,49,36,49,50]], [[50,14,50,22,50,50,40,68,30,85,50,70,50,90,51,36,51,50,49,36,49,50]]],
+    catcow: [[[74,60,66,66,40,66,42,86,22,90,42,86,22,90,66,78,66,90,66,78,66,90]], [[72,76,66,62,40,62,42,86,22,90,42,86,22,90,66,76,66,90,66,76,66,90]]],
+    cobra: [[[76,64,70,70,46,88,28,89,10,90,28,89,10,90,68,82,74,90,68,82,74,90]]],
+    quad: [[[50,14,50,22,50,50,50,70,38,56,50,70,50,90,46,36,40,54,58,32,68,32]]]
+  };
+  for (var k in P2) POSES[k] = P2[k];
+  var FK2 = [
+    [/landmine.*squat/, 'lmsquat'], [/landmine.*row|t-bar/, 'lmrow'], [/landmine.*lunge/, 'lunge'],
+    [/farmer|suitcase/, 'farmer'], [/overhead (kb )?carry/, 'ohcarry'], [/crawl/, 'crawl'],
+    [/turkish|get-up/, 'tgu'], [/goblet/, 'goblet'], [/bear-hug squat|sandbag.*squat/, 'bagsquat'],
+    [/step-up|step up/, 'stepup'], [/single-leg rdl|single-leg deadlift/, 'sldl'],
+    [/jump squat|squat jump|broad jump/, 'jumpsq'], [/wall sit/, 'wallsit'], [/calf/, 'calf'],
+    [/floor press/, 'floorpress'], [/skull|pullover/, 'skull'], [/lateral raise/, 'lateral'],
+    [/pike/, 'pike'], [/reverse fly/, 'dbrow'], [/high pull|upright row/, 'highpull'],
+    [/shrug/, 'shrug'], [/good morning/, 'goodmorning'], [/side plank/, 'sideplank'],
+    [/plank/, 'plank'], [/hollow/, 'hollow'], [/sit-up|situp|sit up/, 'situp'],
+    [/russian twist/, 'twist'], [/dead bug/, 'deadbug'], [/mountain climber/, 'climber'],
+    [/inchworm/, 'inchworm'], [/leg swing/, 'legswing'], [/cat-cow|cat cow/, 'catcow'],
+    [/cobra/, 'cobra'], [/quad stretch/, 'quad'], [/greatest stretch|split squat|cossack/, 'lunge'],
+    [/devil press/, 'burpee'], [/man maker/, 'renegade'], [/power clean/, 'hangclean'],
+    [/barbell row/, 'pendlay'], [/high knees|shuttle/, 'run'], [/figure-4/, 'pigeon'],
+    [/hip thrust/, 'bridge'], [/romanian/, 'deadlift'], [/fly|flye/, 'floorpress'], [/front raise/, 'lateral'], [/kickback/, 'dbrow'], [/arnold/, 'cleanpress']
+  ];
+  var old = figKey;
+  figKey = function (name) {
+    var n = String(name || '').toLowerCase();
+    for (var i = 0; i < FK2.length; i++) if (FK2[i][0].test(n)) return FK2[i][1];
+    return old(name);
+  };
+})();
+
+// ---------- EXERCISE LIBRARY ----------
+var GROUPS = [['legs', 'Legs'], ['hinge', 'Hinge'], ['push', 'Push'], ['pull', 'Pull & arms'], ['power', 'Power'], ['core', 'Core & carries'], ['cardio', 'Cardio'], ['warm', 'Warm-up'], ['stretch', 'Stretch']];
+// name | how to | group | reps | seconds
+var LIB = [
+  ["Air squats", "Hips back, chest up, full depth", "legs", "15", 40],
+  ["Goblet squat (KB)", "Bell at your chest, elbows inside the knees", "legs", "12"],
+  ["DB goblet squat", "One dumbbell held upright at your chest", "legs", "12"],
+  ["Sandbag bear-hug squat", "Hug the 40 or 100 lb bag high on your chest", "legs", "10"],
+  ["Barbell front squat (clean it up first)", "Clean the bar to your shoulders, elbows high, then squat", "legs", "6"],
+  ["DB front squat", "Dumbbells resting on your shoulders, elbows up", "legs", "10"],
+  ["Landmine goblet squat", "Hold the bar end at your chest and squat", "legs", "10"],
+  ["Landmine squat-to-press", "Squat, then press the bar end up and forward as you stand", "legs", "10"],
+  ["Walking lunges", "Back knee kisses the floor, torso tall", "legs", "20 steps"],
+  ["Reverse lunges (DB)", "Step back, drop the back knee, drive up", "legs", "10/side"],
+  ["Bulgarian split squat (DB)", "Back foot on a bench or couch, front knee over toes", "legs", "8/side"],
+  ["Sandbag front-rack lunges", "Bag on your chest, alternate legs", "legs", "10/side"],
+  ["Step-ups (DB)", "Bench, sturdy box or stair; push through the top foot", "legs", "10/side"],
+  ["Cossack squats", "Wide stance, sit into one leg, other leg straight", "legs", "6/side"],
+  ["Jump squats", "Squat, jump, land soft", "legs", "12"],
+  ["Wall sit", "Back flat on the wall, thighs level", "legs", "45 s", 45],
+  ["Calf raises (DB)", "All the way up on your toes, 2 s down", "legs", "20"],
+  ["Deadlifts", "Barbell, flat back, push the floor away", "hinge", "8"],
+  ["Trap bar deadlift", "Stand in the middle, push the floor away", "hinge", "5"],
+  ["KB deadlifts", "Bell between your feet, hips back, stand tall", "hinge", "12"],
+  ["Romanian deadlift (DB)", "Soft knees, hips back, bells slide down the thighs", "hinge", "10"],
+  ["Romanian deadlift (barbell)", "Start standing, hips back until you feel the hamstrings", "hinge", "8"],
+  ["Single-leg RDL (KB)", "Hinge on one leg, back leg long, hips square", "hinge", "8/side"],
+  ["Good mornings (barbell)", "Bar on your back, flat back, hips back; go light", "hinge", "10"],
+  ["KB swings", "Hips snap, bell floats to eye level", "hinge", "15"],
+  ["American KB swings", "Swing the bell all the way overhead", "hinge", "12"],
+  ["Single-arm KB swings", "Switch hands at the top", "hinge", "10/side"],
+  ["Glute bridges", "Squeeze your glutes hard at the top", "hinge", "15", 40],
+  ["Single-leg glute bridge", "One foot planted, drive the hip up", "hinge", "12/side"],
+  ["Barbell hip thrust", "Shoulders on a couch or bench, pad the bar", "hinge", "10"],
+  ["Push-ups", "Body straight, chest to the floor", "push", "12"],
+  ["Diamond push-ups", "Hands together under your chest", "push", "10"],
+  ["Pike push-ups", "Hips high, lower your head between your hands", "push", "8"],
+  ["Strict press (barbell)", "Clean it up, then press with no leg drive", "push", "5"],
+  ["Push press (barbell)", "Small dip, drive the bar overhead", "push", "6"],
+  ["DB shoulder press", "Seated or standing, press overhead", "push", "10"],
+  ["Arnold press (DB)", "Turn your palms out as you press", "push", "10"],
+  ["KB push press", "One bell in the rack, dip and drive", "push", "8/side"],
+  ["DB floor press", "Lie on the floor, elbows touch down, press", "push", "10"],
+  ["Z-bar skull crushers", "Lie on the floor, lower the bar to your forehead", "push", "10"],
+  ["Landmine press (single arm)", "Press the bar end up and forward", "push", "8/side"],
+  ["Landmine push press", "Dip and drive the bar end up", "push", "8/side"],
+  ["DB lateral raises", "Light bells, lift to shoulder height", "push", "12"],
+  ["DB thrusters", "Front squat into a press in one move", "push", "10"],
+  ["Pendlay row", "Bar from the floor each rep, torso flat", "pull", "6"],
+  ["Bent-over barbell row", "Hinge to 45°, pull the bar to your belly", "pull", "8"],
+  ["Bent-over DB rows", "Flat back, pull to the hips", "pull", "10"],
+  ["Single-arm DB row", "Knee and hand on a bench, pull to the hip", "pull", "10/side"],
+  ["Gorilla rows (KB)", "Two bells on the floor, wide stance, alternate rows", "pull", "8/side"],
+  ["Landmine T-bar row", "Straddle the bar, pull the end to your chest", "pull", "10"],
+  ["Renegade rows", "Plank on the dumbbells, row one side at a time", "pull", "8/side"],
+  ["Sandbag rows", "Hinge, row the bag to your belly", "pull", "10"],
+  ["DB reverse fly", "Bent over, lift light bells out to the sides", "pull", "12"],
+  ["Z-bar upright row", "Pull the bar to your chest, elbows high", "pull", "10"],
+  ["Trap bar shrugs", "Stand tall, shrug straight up, hold 1 s", "pull", "12"],
+  ["DB pullover (floor)", "Lie down, lower one bell behind your head", "pull", "10"],
+  ["Z-bar curl", "Elbows pinned, no swing", "pull", "10"],
+  ["Hammer curls (DB)", "Palms face each other", "pull", "10"],
+  ["DB biceps curls", "Turn palms up as you curl", "pull", "10"],
+  ["Hang power cleans", "Bar at mid-thigh, jump and catch on your shoulders", "power", "5"],
+  ["Power cleans (barbell)", "From the floor, jump and catch on your shoulders", "power", "3"],
+  ["Push jerks", "Dip, drive, punch under the bar", "power", "5"],
+  ["DB snatches", "Floor to overhead in one move, switch hands", "power", "10/side"],
+  ["KB snatches", "Bell flips softly onto your forearm overhead", "power", "8/side"],
+  ["KB cleans", "Bell rolls onto your forearm; don't let it bang", "power", "8/side"],
+  ["DB hang cleans", "Dumbbells at the knees, jump and catch on your shoulders", "power", "8"],
+  ["KB high pulls", "Wide stance, pull the bell to your chin", "power", "12"],
+  ["Sandbag cleans", "Floor to chest, hug it, stand tall", "power", "8"],
+  ["Sandbag-to-shoulder", "Floor to one shoulder, switch sides", "power", "6/side"],
+  ["Sandbag over shoulder", "Floor, over your shoulder, drop it behind you", "power", "8"],
+  ["Devil press (DB)", "Burpee on the bells, then swing them overhead", "power", "6"],
+  ["DB man makers", "Push-up, row, row, clean, thruster", "power", "5"],
+  ["Broad jumps", "Jump forward as far as you can, land soft", "power", "6"],
+  ["Plank", "Forearms down, squeeze glutes", "core", "45 s", 45],
+  ["Side plank", "Hips high, body straight", "core", "30 s/side", 30],
+  ["Hollow hold", "Low back pressed into the floor", "core", "30 s", 30],
+  ["Sit-ups", "Arms overhead, touch your toes", "core", "20"],
+  ["Russian twists (plate)", "Lean back, tap the plate side to side", "core", "20"],
+  ["Dead bugs", "Opposite arm and leg, slow, back flat", "core", "10/side", 40],
+  ["Landmine rotations", "Arms long, rotate hip to hip", "core", "10/side", 40],
+  ["KB Turkish get-up", "Slow, eyes on the bell the whole time", "core", "3/side"],
+  ["Farmer's carry (DB or KB)", "Heavy, stand tall, short steps", "core", "100 ft"],
+  ["Trap bar farmer's carry", "Load the trap bar heavy and walk", "core", "100 ft"],
+  ["Suitcase carry (one KB)", "One side only, don't lean", "core", "50 ft/side"],
+  ["Overhead KB carry", "Lock the arm, ribs down", "core", "50 ft/side"],
+  ["Sandbag bear-hug carry", "Hug it high, walk", "core", "100 ft"],
+  ["Sandbag bear-hug hold", "Hug it high and hold still", "core", "40 s", 40],
+  ["Run", "Easy to moderate pace", "cardio", "400 m"],
+  ["Burpees", "Chest to the floor, jump at the top", "cardio", "10"],
+  ["Burpees over the bar", "Jump sideways over the barbell each rep", "cardio", "10"],
+  ["Mountain climbers", "Drive knees fast, hips low", "cardio", "30", 30],
+  ["Bear crawl", "Knees one inch off the floor", "cardio", "30 ft", 30],
+  ["High knees", "Fast feet, knees to hip height", "cardio", "30 s", 30],
+  ["Shuttle runs", "Sprint 25 ft out and back", "cardio", "10"],
+  ["Jumping jacks", "Steady pace", "warm", "30", 30],
+  ["Arm circles", "Small to big, both directions", "warm", "20", 30],
+  ["Inchworms", "Walk hands out to a plank, walk back", "warm", "6", 45],
+  ["World's greatest stretch", "Lunge, elbow to instep, rotate up", "warm", "5/side", 60],
+  ["Leg swings", "Hold a wall, front to back", "warm", "10/side", 40],
+  ["Cat-cow", "On hands and knees, round then arch", "warm", "8", 40],
+  ["Empty-bar clean + press", "Light and smooth", "warm", "8", 45],
+  ["Empty-bar hang clean drill", "Bar at mid-thigh, fast elbows", "warm", "8", 45],
+  ["Couch stretch", "Knee against the wall, squeeze the glute", "stretch", "", 60],
+  ["Pigeon", "Front shin across, sink the hips", "stretch", "", 60],
+  ["Child's pose", "Knees wide, reach long", "stretch", "", 60],
+  ["Seated hamstring reach", "Legs straight, reach for your toes", "stretch", "", 45],
+  ["Doorway chest stretch", "Forearm on the frame, lean through", "stretch", "", 40],
+  ["Overhead triceps", "Elbow up, push it back gently", "stretch", "", 30],
+  ["Wrist and forearm stretch", "Arm straight, pull the fingers back", "stretch", "", 30],
+  ["Thread the needle", "On all fours, slide one arm under", "stretch", "", 40],
+  ["Lat stretch on wall", "Hands on the wall, hips back, chest down", "stretch", "", 40],
+  ["Biceps wall stretch", "Palm on the wall, turn away", "stretch", "", 30],
+  ["Cobra", "Hips down, lift your chest", "stretch", "", 30],
+  ["Standing quad stretch", "Pull your heel to your glute, knees together", "stretch", "", 30],
+  ["Figure-4 stretch", "On your back, ankle over the opposite knee", "stretch", "", 45],
+  // ---- added exercise library ----
+  ["Barbell back squat", "Bar on your upper back, sit between your hips, drive up", "legs", "5"],
+  ["Barbell box squat", "Sit back to a box, pause, stand up", "legs", "5"],
+  ["Zercher squat", "Bar in the crooks of your elbows, elbows high, squat", "legs", "6"],
+  ["Pause squat", "3 s in the bottom, then stand", "legs", "5"],
+  ["Tempo squat", "3 s down, 1 s pause, stand fast", "legs", "5"],
+  ["Split squat (DB)", "Back foot down, drop the back knee, drive up", "legs", "8/side"],
+  ["Lateral lunge", "Step wide, sit into that hip, push back", "legs", "8/side"],
+  ["Curtsy lunge", "Step back and across, keep the chest tall", "legs", "8/side"],
+  ["Pistol squat", "One leg, sit down slow, stand up", "legs", "5/side"],
+  ["Skater squat", "Back knee just off the floor, front leg works", "legs", "6/side"],
+  ["Nordic curl", "Kneel, lower slow with the hamstrings, push back up", "legs", "5"],
+  ["Standing calf raise (barbell)", "Bar on your back, up on your toes, 2 s down", "legs", "15"],
+  ["Seated calf raise", "Weight on your knees, up on your toes", "legs", "15"],
+  ["Single-leg calf raise", "One foot, all the way up, slow down", "legs", "12/side"],
+  ["Band lateral walk", "Band above the knees, step side to side", "legs", "15/side"],
+  ["KB front rack squat", "Bells in the rack, elbows up, squat", "legs", "8"],
+  ["Sumo deadlift", "Wide stance, hands inside the knees, push the floor", "hinge", "5"],
+  ["Deficit deadlift", "Stand on a plate, pull from a longer range", "hinge", "5"],
+  ["Stiff-leg deadlift", "Knees soft, hips back, bar close", "hinge", "8"],
+  ["Rack pull", "Bar at knee height, pull and lock out", "hinge", "5"],
+  ["KB sumo deadlift", "Wide stance, bell between the feet, stand tall", "hinge", "12"],
+  ["Back extension", "Hips on the pad, lift the chest, squeeze the glutes", "hinge", "12"],
+  ["Band pull-through", "Band low behind you, hinge and snap the hips", "hinge", "15"],
+  ["Single-leg hip thrust", "One foot planted, drive the hip up, squeeze", "hinge", "10/side"],
+  ["Barbell bench press", "Grip just outside the shoulders, touch the chest, press", "push", "5"],
+  ["Incline DB press", "Bench at 30 degrees, press up and slightly back", "push", "10"],
+  ["Close-grip bench press", "Hands shoulder-width, elbows tucked", "push", "8"],
+  ["Decline push-up", "Feet on a box, chest to the floor", "push", "10"],
+  ["Archer push-up", "One arm bends, the other stays long", "push", "6/side"],
+  ["Explosive push-up", "Push hard enough to leave the floor", "push", "6"],
+  ["Bench dip", "Hands on the bench behind you, lower and press", "push", "12"],
+  ["Z press", "Seated on the floor, press overhead, no leg drive", "push", "6"],
+  ["DB front raise", "Arms straight, raise to eye level, 2 s down", "push", "12"],
+  ["Lu raise", "Front raise to shoulder height, then out to the side", "push", "10"],
+  ["Band face pull", "Pull the band to your forehead, elbows high", "push", "15"],
+  ["Overhead triceps extension (DB)", "One bell overhead, lower behind the head, extend", "push", "10"],
+  ["Pull-ups", "Dead hang, pull the chest to the bar, lower slow", "pull", "5"],
+  ["Chin-ups", "Palms toward you, pull to the chest", "pull", "5"],
+  ["Band-assisted pull-ups", "Loop the band under a knee, full range", "pull", "6"],
+  ["Inverted row", "Under a bar, body straight, pull the chest to the bar", "pull", "10"],
+  ["Chest-supported row", "Chest on the bench, pull the bells to your hips", "pull", "10"],
+  ["Meadows row", "Landmine, one arm, pull the bar end to your hip", "pull", "8/side"],
+  ["Preacher curl", "Elbow braced, curl up, lower slow", "pull", "10"],
+  ["Incline curl", "Bench at 45 degrees, let the arms hang, curl", "pull", "10"],
+  ["Reverse curl (Z-bar)", "Palms down, curl up, no swing", "pull", "10"],
+  ["Band curl", "Stand on the band, curl the handles up", "pull", "15"],
+  ["Power snatch", "Wide grip, jump and punch overhead in one move", "power", "3"],
+  ["Hang snatch", "Bar at mid-thigh, jump and punch overhead", "power", "3"],
+  ["Muscle clean", "No jump, pull the bar to the shoulders", "power", "5"],
+  ["Split jerk", "Dip, drive, split the feet, lock overhead", "power", "4"],
+  ["Overhead squat", "Bar locked overhead, sit down, stand up", "power", "5"],
+  ["Box jump", "Jump onto the box, step down, land soft", "power", "5"],
+  ["Vertical jump", "Dip and jump as high as you can", "power", "6"],
+  ["Tuck jump", "Jump, tuck the knees, land soft", "power", "8"],
+  ["Barbell thruster", "Front squat into a press in one motion", "power", "8"],
+  ["KB clean and press", "Clean the bell to the rack, press overhead", "power", "6/side"],
+  ["Hanging knee raise", "Hang, lift the knees to the chest, lower slow", "core", "10"],
+  ["Hanging leg raise", "Hang, straight legs to the bar", "core", "8"],
+  ["Toes to bar", "Hang, kick the toes to the bar", "core", "8"],
+  ["V-ups", "Arms and legs meet over the middle", "core", "15"],
+  ["Bicycle crunch", "Elbow to the opposite knee, slow", "core", "20"],
+  ["Flutter kicks", "Legs low, small fast kicks", "core", "30 s", 30],
+  ["Hollow rock", "Hollow hold, rock gently", "core", "20"],
+  ["Dragon flag", "Shoulders down, lower the body as one piece", "core", "5"],
+  ["Pallof press", "Band at the chest, press out, resist the twist", "core", "10/side"],
+  ["Copenhagen plank", "Top leg on the bench, hips up", "core", "20 s/side", 20],
+  ["Bird dog", "Opposite arm and leg, back flat", "core", "10/side"],
+  ["Superman", "Lift the arms and legs, squeeze the glutes", "core", "15"],
+  ["Side bend (DB)", "One bell at the side, bend and come back", "core", "12/side"],
+  ["Reverse crunch", "Knees to the chest, lift the hips", "core", "15"],
+  ["Front rack carry", "Bells in the rack, walk tall", "core", "50 ft"],
+  ["Zercher carry", "Bar in the elbows, chest up, walk", "core", "50 ft"],
+  ["Bottoms-up KB carry", "Bell upside down, arm locked, walk", "core", "30 ft/side"],
+  ["Jump rope", "Small hops, wrists turn the rope", "cardio", "60 s", 60],
+  ["Double unders", "Two rope passes per jump", "cardio", "30", 30],
+  ["Butt kicks", "Heels to the glutes, fast feet", "cardio", "30 s", 30],
+  ["Lateral shuffle", "Stay low, quick side steps", "cardio", "30 s", 30],
+  ["Skaters", "Jump side to side, land on one leg", "cardio", "20"],
+  ["Jump lunges", "Switch legs in the air", "cardio", "20"],
+  ["Sprawl", "Drop to the floor and pop back up", "cardio", "10"],
+  ["Stair sprints", "Run the stairs hard, walk down", "cardio", "6"],
+  ["Shadow boxing", "Light on your feet, punch smooth", "cardio", "60 s", 60],
+  ["Band shoulder dislocates", "Band overhead, pass it front to back", "warm", "10", 30],
+  ["Band pull-aparts", "Arms straight, pull apart, squeeze", "warm", "15", 30],
+  ["Hip circles", "Hands on hips, big slow circles", "warm", "10/side", 30],
+  ["Ankle rocks", "Knee over the toe, heel down, rock", "warm", "10/side", 30],
+  ["Thoracic rotation", "On all fours, hand behind the head, rotate", "warm", "8/side", 40],
+  ["Scapular push-ups", "Arms straight, pinch and spread the shoulder blades", "warm", "10", 30],
+  ["Toy soldiers", "Kick one leg up, reach for the toe", "warm", "10/side", 30],
+  ["Marching", "Knee to hip height, tall posture", "warm", "30 s", 30],
+  ["Hip flexor stretch", "Half-kneel, tuck the hips, lean forward", "stretch", "", 45],
+  ["90/90 hip stretch", "Both knees at 90 degrees, sit tall, switch sides", "stretch", "", 45],
+  ["Butterfly stretch", "Soles together, knees down, hinge forward", "stretch", "", 45],
+  ["Frog stretch", "Knees wide, hips back, reach forward", "stretch", "", 45],
+  ["Standing forward fold", "Soft knees, hang, let the head go", "stretch", "", 40],
+  ["Downward dog", "Hips high, heels down, long spine", "stretch", "", 45],
+  ["Cross-body shoulder stretch", "Arm across the chest, pull it in", "stretch", "", 30],
+  ["Wall calf stretch", "Ball of the foot on the wall, heel down, lean in", "stretch", "", 30],
+  ["Spinal twist", "On your back, knees to one side, shoulders down", "stretch", "", 40],
+  ["Neck stretch", "Tilt the ear to the shoulder, hold", "stretch", "", 30],
+  ["Puppy dog", "Knees down, hands forward, chest to the floor", "stretch", "", 45],
+];
+var KG = { squat: 'legs', goblet: 'legs', bagsquat: 'legs', lunge: 'legs', lmsquat: 'legs', stepup: 'legs', jumpsq: 'legs', wallsit: 'legs', calf: 'legs',
+  deadlift: 'hinge', kbdl: 'hinge', swing: 'hinge', bridge: 'hinge', sldl: 'hinge', goodmorning: 'hinge',
+  pushup: 'push', cleanpress: 'push', lmpress: 'push', thruster: 'push', floorpress: 'push', skull: 'push', lateral: 'push', pike: 'push',
+  dbrow: 'pull', pendlay: 'pull', renegade: 'pull', curl: 'pull', lmrow: 'pull', shrug: 'pull',
+  hangclean: 'power', jerk: 'power', snatch: 'power', bagclean: 'power', bagshoulder: 'power', bagover: 'power', highpull: 'power', burpee: 'cardio',
+  plank: 'core', sideplank: 'core', hollow: 'core', situp: 'core', twist: 'core', deadbug: 'core', lmrot: 'core', tgu: 'core', farmer: 'core', ohcarry: 'core', bearhug: 'core', bearhold: 'core',
+  run: 'cardio', climber: 'cardio', crawl: 'cardio', jacks: 'warm', circles: 'warm', inchworm: 'warm', legswing: 'warm', catcow: 'warm',
+  couch: 'stretch', ham: 'stretch', pigeon: 'stretch', child: 'stretch', door: 'stretch', tri: 'stretch', wrist: 'stretch', thread: 'stretch', lat: 'stretch', bic: 'stretch', cobra: 'stretch', quad: 'stretch' };
+function baseName(n) { return String(n || '').toLowerCase().replace(/^round \d+:\s*/, '').replace(/:\s*(left|right)$/, '').trim(); }
+function groupOf(name) {
+  var b = baseName(name);
+  for (var i = 0; i < LIB.length; i++) if (LIB[i][0].toLowerCase() === b) return LIB[i][2];
+  return KG[figKey(name)] || 'all';
+}
+function swapBtn(path, lbl) { return '<button class="sw" data-sw="' + path + '"' + (lbl ? ' data-lbl="' + esc(lbl) + '"' : '') + ' title="Swap for another exercise">⇄</button>'; }
+function openPicker(o) {
+  var grp = o.group || 'all', q = '';
+  var ov = document.createElement('div'); ov.className = 'pk';
+  ov.innerHTML = '<div class="pkb"><div class="pkh"><b>' + esc(o.title) + '</b><button class="eb" data-close="1">✕</button></div>' +
+    '<input class="ei pks" type="text" placeholder="Search ' + LIB.length + ' exercises"><div class="chips"></div><div class="pkl"></div></div>';
+  document.body.appendChild(ov);
+  function chips() {
+    ov.querySelector('.chips').innerHTML = [['all', 'All']].concat(GROUPS).map(function (g) { return '<button class="chip' + (g[0] === grp ? ' on' : '') + '" data-g="' + g[0] + '">' + g[1] + '</button>'; }).join('');
+  }
+  function list() {
+    var out = '', ex = baseName(o.exclude || '');
+    LIB.forEach(function (x, i) {
+      if (grp !== 'all' && x[2] !== grp) return;
+      if (q && x[0].toLowerCase().indexOf(q) < 0 && x[1].toLowerCase().indexOf(q) < 0) return;
+      if (ex && x[0].toLowerCase() === ex) return;
+      out += '<div class="pki" data-i="' + i + '">' + fig(x[0], 'th', true) + '<div style="flex:1"><div class="mn">' + esc(x[0]) + '</div><div class="md">' + esc(x[1]) + '</div></div><div class="r">' + esc(x[3] || (x[4] ? x[4] + 's' : '')) + '</div></div>';
+    });
+    ov.querySelector('.pkl').innerHTML = out || '<div class="small" style="padding:14px">No matches. Try another word or tap All.</div>';
+  }
+  chips(); list();
+  ov.onclick = function (e) {
+    var t = e.target;
+    if (t === ov || t.getAttribute('data-close')) { ov.remove(); return; }
+    var c = t.closest('.chip'); if (c) { grp = c.getAttribute('data-g'); chips(); list(); return; }
+    var it = t.closest('.pki'); if (it) { var x = LIB[+it.getAttribute('data-i')]; ov.remove(); o.onPick({ n: x[0], d: x[1], g: x[2], r: x[3], t: x[4] }); }
+  };
+  ov.querySelector('.pks').oninput = function () { q = this.value.toLowerCase().trim(); if (q) { grp = 'all'; chips(); } list(); };
+}
+function doSwap(b) {
+  var path = b.getAttribute('data-sw'), lbl = b.getAttribute('data-lbl'), obj = getP(path), isLift = /^strength\.\d+$/.test(path);
+  if (!obj) return;
+  var name = isLift ? obj.lift : obj.n;
+  openPicker({ title: 'Swap "' + name + '" for…', group: groupOf(name), exclude: name, onPick: function (x) {
+    if (isLift) { var w = S.log.weights[obj.lift]; obj.lift = x.n; obj.cue = x.d; if (w) S.log.weights[x.n] = w; }
+    else { obj.n = x.n; obj.d = x.d; }
+    saveProg();
+    if (isLift) {
+      var card = b.closest('.card');
+      card.querySelector('h2').innerHTML = fig(x.n, 'th') + '<span>' + esc(x.n) + '</span>' + swapBtn(path);
+      card.querySelector('.cue').innerHTML = '<b>Form:</b> ' + esc(x.d);
+      if (runner && runner.flat) paintST();
+    } else {
+      var row = b.closest('.row');
+      row.querySelector('.mn').textContent = (lbl ? lbl + ': ' : '') + x.n;
+      row.querySelector('.md').textContent = x.d;
+      var f = row.querySelector('.fig'); if (f) f.outerHTML = fig(x.n, 'th');
+      if (S.tab === 'warmup' || S.tab === 'cooldown') paintTL(); else if (S.tab === 'wod') paintWod();
+    }
+  } });
+}
+function doLib(path) {
+  var g = path === 'warmup' ? 'warm' : path === 'cooldown' ? 'stretch' : 'all';
+  openPicker({ title: 'Add an exercise', group: g, onPick: function (x) {
+    var d = DAYS[S.day], reps = parseInt(x.r, 10) || 8;
+    if (path === 'strength') {
+      if (!d.strength) d.strength = [];
+      d.strength.push({ lift: x.n, cue: x.d, note: 'Pick a weight you can move for every rep with clean form.', sets: [1, 2, 3].map(function (i) { return { l: 'Set ' + i, w: 'work', reps: reps, rest: 90 }; }) });
+    } else if (path === 'warmup' || path === 'cooldown') getP(path).push({ n: x.n, d: x.d, t: x.t || 40 });
+    else getP(path).push({ n: x.n, d: x.d, r: x.r || '10' });
+    saveProg(); renderTabs(); renderEdit();
+  } });
+}
+document.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('[data-sw],[data-lib]');
+  if (!b) return;
+  e.preventDefault(); e.stopPropagation();
+  if (b.getAttribute('data-sw')) doSwap(b); else doLib(b.getAttribute('data-lib'));
+}, true);
+
+// ---------- EDITOR ----------
+var EDIT = false;
+var NUMK = { t: 1, rest: 1, rounds: 1, cap: 1, minutes: 1, work: 1 };
+function getP(path) { var o = DAYS[S.day], ps = path.split('.'); for (var i = 0; i < ps.length; i++) { if (o == null) return undefined; o = o[ps[i]]; } return o; }
+function setP(path, v) { var o = DAYS[S.day], ps = path.split('.'); for (var i = 0; i < ps.length - 1; i++) o = o[ps[i]]; o[ps[ps.length - 1]] = v; }
+function fi(path, ph, cls, type) {
+  var v = getP(path); if (v === undefined || v === null) v = '';
+  if (type === 'area') return '<textarea class="ei ' + (cls || '') + '" data-p="' + path + '" placeholder="' + ph + '">' + esc(v) + '</textarea>';
+  return '<input class="ei ' + (cls || '') + '" type="' + (type || 'text') + '" data-p="' + path + '" placeholder="' + ph + '" title="' + ph + '" value="' + esc(v) + '">';
+}
+function lab(t, inner) { return '<label class="el"><span>' + t + '</span>' + inner + '</label>'; }
+function ab(a, path, i, txt) { return '<button class="eb" data-a="' + a + '" data-p="' + path + '" data-i="' + i + '">' + txt + '</button>'; }
+function listEd(path, rowFn, noun) {
+  var arr = getP(path) || [], s = '';
+  arr.forEach(function (x, i) {
+    s += '<div class="erow"><div class="ef">' + rowFn(path + '.' + i) + '</div><div class="ea">' + ab('up', path, i, '↑') + ab('down', path, i, '↓') + ab('del', path, i, '✕') + '</div></div>';
+  });
+  return s + '<button class="btn ghost addb" data-a="add" data-p="' + path + '" data-i="0">+ Add ' + noun + '</button>' + (noun === 'move' ? ' <button class="btn addb" data-lib="' + path + '">📚 Add from library</button>' : '');
+}
+function template(path, arr) {
+  if (path === 'warmup' || path === 'cooldown') return { n: 'New move', d: '', t: 45 };
+  if (path === 'strength') return { lift: 'New lift', cue: '', note: '', sets: [{ l: 'Set 1', w: 'work', reps: 5, rest: 90 }] };
+  if (/^strength\.\d+\.sets$/.test(path)) return { l: 'Set ' + (arr.length + 1), w: 'work', reps: 5, rest: 90 };
+  return { n: 'New move', d: '', r: '10' };
+}
+function setWodType(t) {
+  var w = DAYS[S.day].wod; w.type = t;
+  if (!w.items) w.items = [{ n: 'New move', d: '', r: '10' }];
+  if (t === 'rounds') { w.rounds = w.rounds || 4; w.cap = w.cap || 20; }
+  if (t === 'chipper') w.cap = w.cap || 25;
+  if (t === 'intervals') { w.work = w.work || 40; w.rest = w.rest || 20; w.rounds = w.rounds || 3; }
+  if (t === 'amrap' || t === 'emom') w.minutes = w.minutes || (t === 'emom' ? 20 : 15);
+  if (t === 'emom') { w.odd = w.odd || { n: 'KB swings', d: '', r: '12' }; w.even = w.even || { n: 'Air squats', d: '', r: '15' }; }
+  w.name = { rounds: w.rounds + ' rounds for time', amrap: 'AMRAP ' + w.minutes + ' min', chipper: 'Chipper for time', intervals: w.work + '/' + w.rest + ' intervals', emom: w.minutes + '-min EMOM' }[t];
+}
+function twoTap(btn, fn) {
+  if (btn.getAttribute('data-armed')) { fn(); return; }
+  btn.setAttribute('data-armed', '1'); btn.textContent = 'Tap again to confirm';
+}
+function act(btn) {
+  var a = btn.getAttribute('data-a'), path = btn.getAttribute('data-p'), i = +btn.getAttribute('data-i'), d = DAYS[S.day];
+  if (a === 'addstr') { d.strength = [template('strength')]; }
+  else if (a === 'addday') { addDay(); return; }
+  else if (a === 'delday') { twoTap(btn, function () { if (DAY_ORDER.length < 2) return; var k = S.day; DAY_ORDER.splice(DAY_ORDER.indexOf(k), 1); delete DAYS[k]; saveProg(); selectDay(DAY_ORDER[0]); }); return; }
+  else if (a === 'reset') { twoTap(btn, function () { PROGS[CUR] = JSON.parse(DEFAULT_PROG)[CUR]; useProg(CUR); saveProg(); selectDay(DAY_ORDER[0]); }); return; }
+  else {
+    var arr = getP(path);
+    if (a === 'del') arr.splice(i, 1);
+    if (a === 'up' && i > 0) { var x = arr[i]; arr[i] = arr[i - 1]; arr[i - 1] = x; }
+    if (a === 'down' && i < arr.length - 1) { var y = arr[i]; arr[i] = arr[i + 1]; arr[i + 1] = y; }
+    if (a === 'add') arr.push(template(path, arr));
+  }
+  saveProg(); renderTabs(); renderEdit();
+}
+function addDay() {
+  var k = 'c' + Date.now();
+  DAYS[k] = { short: 'New', title: 'New day · Custom', focus: 'Your own session',
+    warmup: [{ n: 'Jumping jacks', d: 'Steady pace', t: 30 }], strength: null,
+    wod: { type: 'amrap', name: 'AMRAP 12 min', minutes: 12, items: [{ n: 'New move', d: '', r: '10' }], target: '', scale: '' },
+    cooldown: [{ n: 'Child\'s pose', d: 'Breathe slowly', t: 45 }] };
+  DAY_ORDER.push(k); saveProg(); selectDay(k);
+}
+function renderEdit() {
+  var d = DAYS[S.day], t = S.tab;
+  var h = '<div class="card ed"><h2>✏️ Editing ' + esc(d.short) + '</h2><div class="sub">Changes save as you type. Press <b>Done editing</b> at the top to train.</div>' +
+    '<details class="dset"><summary>Day settings (name, add or delete a day, reset this program)</summary>' +
+    lab('Button name', fi('short', 'Mon', 'w1')) + lab('Title', fi('title', 'Monday · Legs', 'w3')) + lab('Focus line', fi('focus', '~50 min', 'w3')) +
+    '<div class="controls"><button class="btn ghost" data-a="addday" data-p="" data-i="0">+ Add a day</button>' +
+    '<button class="btn ghost" data-a="delday" data-p="" data-i="0">Delete this day</button>' +
+    '<button class="btn ghost" data-a="reset" data-p="" data-i="0">Reset this program to original</button></div></details>';
+  if (t === 'warmup' || t === 'cooldown') {
+    h += '<div class="small hd">Move · details · seconds</div>' + listEd(t, function (p) { return fi(p + '.n', 'Move', 'w2') + fi(p + '.d', 'Details', 'w2') + fi(p + '.t', 'sec', 'w0', 'number'); }, 'move');
+  } else if (t === 'strength') {
+    if (!d.strength || !d.strength.length) h += '<p class="small" style="margin:8px 0">No strength work on this day.</p><button class="btn ghost" data-a="addstr" data-p="" data-i="0">+ Add a blank lift</button> <button class="btn" data-lib="strength">📚 Add from library</button>';
+    else {
+      d.strength.forEach(function (L, li) {
+        var p = 'strength.' + li;
+        h += '<div class="lift"><div class="erow"><div class="ef">' + fi(p + '.lift', 'Lift name', 'w2 bold') + '</div><div class="ea">' + ab('up', 'strength', li, '↑') + ab('down', 'strength', li, '↓') + ab('del', 'strength', li, '✕') + '</div></div>' +
+          lab('Form cue', fi(p + '.cue', 'How to do it', 'w3', 'area')) + lab('Weight note', fi(p + '.note', 'How to pick the weight', 'w3')) +
+          '<div class="small hd">Label · weight (type <b>work</b> for your working weight) · reps · rest sec</div>' +
+          listEd(p + '.sets', function (q) { return fi(q + '.l', 'Label', 'w1') + fi(q + '.w', 'Weight', 'w1') + fi(q + '.reps', 'reps', 'w0') + fi(q + '.rest', 'rest', 'w0', 'number'); }, 'set') + '</div>';
+      });
+      h += '<button class="btn ghost" data-a="add" data-p="strength" data-i="0">+ Add a blank lift</button> <button class="btn" data-lib="strength">📚 Add from library</button>';
+    }
+  } else if (t === 'wod') {
+    if (!d.wod) { d.wod = { type: 'chipper', name: 'Finisher', cap: 8, items: [{ n: 'Burpees', d: '', r: '10' }], target: '', scale: '' }; saveProg(); }
+    var w = d.wod;
+    h += lab('Style', '<select class="ei" id="wType">' + [['rounds', 'Rounds for time'], ['amrap', 'AMRAP (most rounds)'], ['chipper', 'Chipper (check off in order)'], ['emom', 'EMOM (every minute)'], ['intervals', 'Intervals / HIIT (work + rest)']].map(function (o) { return '<option value="' + o[0] + '"' + (w.type === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select>') +
+      lab('Name', fi('wod.name', 'WOD name', 'w3'));
+    if (w.type === 'rounds') h += lab('Rounds', fi('wod.rounds', '4', 'w0', 'number')) + lab('Time cap (min)', fi('wod.cap', '20', 'w0', 'number'));
+    if (w.type === 'chipper') h += lab('Time cap (min)', fi('wod.cap', '25', 'w0', 'number'));
+    if (w.type === 'intervals') h += lab('Work (sec)', fi('wod.work', '40', 'w0', 'number')) + lab('Rest (sec)', fi('wod.rest', '20', 'w0', 'number')) + lab('Rounds', fi('wod.rounds', '3', 'w0', 'number'));
+    if (w.type === 'amrap' || w.type === 'emom') h += lab('Minutes', fi('wod.minutes', '15', 'w0', 'number'));
+    if (w.type === 'emom') {
+      h += '<div class="small hd">Odd minutes: move · details · reps</div><div class="ef">' + fi('wod.odd.n', 'Move', 'w2') + fi('wod.odd.d', 'Details', 'w2') + fi('wod.odd.r', 'reps', 'w0') + '</div>' +
+        '<div class="small hd">Even minutes: move · details · reps</div><div class="ef">' + fi('wod.even.n', 'Move', 'w2') + fi('wod.even.d', 'Details', 'w2') + fi('wod.even.r', 'reps', 'w0') + '</div>';
+    } else {
+      h += '<div class="small hd">Move · details · reps</div>' + listEd('wod.items', function (q) { return fi(q + '.n', 'Move', 'w2') + fi(q + '.d', 'Details', 'w2') + fi(q + '.r', 'reps', 'w0'); }, 'move');
+    }
+    h += lab('Target', fi('wod.target', 'Under 15 min is solid', 'w3')) + lab('Scaling', fi('wod.scale', 'Easier options', 'w3', 'area'));
+  } else {
+    h += '<p class="small" style="margin-top:8px">The Summary has nothing to edit. Pick Warm-up, Strength, WOD or Cool-down above.</p>';
+  }
+  el('view').innerHTML = h + '</div>';
+  Array.prototype.forEach.call(document.querySelectorAll('#view .ei[data-p]'), function (e) {
+    e.oninput = function () {
+      var p = this.getAttribute('data-p'), k = p.split('.').pop(), v = this.value;
+      if (NUMK[k]) v = Math.max(0, Number(v) || 0);
+      setP(p, v); saveProg();
+      if (k === 'short' || k === 'title' || k === 'focus') { renderDays(); el('dayName').textContent = d.title; el('dayFocus').textContent = d.focus; }
+    };
+  });
+  if (el('wType')) el('wType').onchange = function () { setWodType(this.value); saveProg(); renderEdit(); };
+  Array.prototype.forEach.call(document.querySelectorAll('#view [data-a]'), function (b) { b.onclick = function () { act(b); }; });
+}
+function toggleEdit() {
+  EDIT = !EDIT; stopLoop();
+  el('editBtn').textContent = EDIT ? '✓ Done editing' : '✏️ Edit';
+  el('editBtn').className = EDIT ? 'btn green' : 'btn ghost';
+  renderDays();
+  var ok = tabList().map(function (x) { return x[0]; });
+  selectTab(ok.indexOf(S.tab) >= 0 ? S.tab : 'warmup');
+}
+
+// ---------- SAVE / LOAD ----------
+initProgs();
+var DEFAULT_PROG = JSON.stringify(PROGS);
+var HIST = {};
+function hasState() { return window.mausbot && mausbot.state && mausbot.state.set; }
+function saveProg() {
+  var j = JSON.stringify({ v: 2, strv: 4, progs: PROGS, cur: CUR });
+  try { localStorage.setItem('hcf_program', j); } catch (e) {}
+  try { if (hasState()) mausbot.state.set('program', j); } catch (e) {}
+}
+function applyProg(v) {
+  try {
+    if (!v) return false;
+    var o = typeof v === 'string' ? JSON.parse(v) : v, def = JSON.parse(DEFAULT_PROG);
+    if (o && o.progs) {
+      PROGS = o.progs;
+      if ((o.strv || 0) < 4) PROGS.strength = def.strength;
+      ['crossfit', 'hiit', 'strength'].forEach(function (p) { if (!PROGS[p] || !PROGS[p].order || !PROGS[p].order.length) PROGS[p] = def[p]; });
+      useProg(PROGS[o.cur] ? o.cur : 'crossfit'); return true;
+    }
+    if (o && o.days && o.order && o.order.length) {
+      var days = o.days, order = o.order.filter(function (k) { return k !== 'legss'; });
+      if (days.legss) delete days.legss;
+      PROGS = def; PROGS.crossfit = { days: days, order: order };
+      useProg('crossfit'); return true;
+    }
+  } catch (e) {}
+  return false;
+}
+function store(k, v) {
+  if (v === undefined) return HIST[k] || null;
+  HIST[k] = v; var j = JSON.stringify(HIST);
+  try { localStorage.setItem('hcf_hist', j); } catch (e) {}
+  try { if (hasState()) mausbot.state.set('hist', j); } catch (e) {}
+}
+function loadHist(v) { try { if (v) HIST = typeof v === 'string' ? JSON.parse(v) : v; } catch (e) {} }
+
+// ---------- START ----------
+(function () {
+  var map = { 1: 'mon', 2: 'tue', 4: 'thu', 5: 'fri', 6: 'sat' };
+  function pick() { var l = PROGS[CUR].last; if (l && DAYS[l]) return l; var k = map[new Date().getDay()]; return DAYS[k] ? k : DAY_ORDER[0]; }
+  try { applyProg(localStorage.getItem('hcf_program')); loadHist(localStorage.getItem('hcf_hist')); } catch (e) {}
+  el('editBtn').onclick = toggleEdit;
+  renderProgs(); selectDay(pick());
+  try {
+    if (window.mausbot && mausbot.state && mausbot.state.get) {
+      Promise.resolve(mausbot.state.get('program')).then(function (v) { if (applyProg(v)) { renderProgs(); selectDay(DAYS[S.day] ? S.day : pick()); } }, function () {});
+      Promise.resolve(mausbot.state.get('hist')).then(loadHist, function () {});
+    }
+  } catch (e) {}
+})();
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('sw.js').catch(function () {});
+  });
+}
+</script>
+</body>
+</html>
