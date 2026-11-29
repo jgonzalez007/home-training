@@ -1707,6 +1707,226 @@ var KG = { squat: 'legs', goblet: 'legs', bagsquat: 'legs', lunge: 'legs', lmsqu
   plank: 'core', sideplank: 'core', hollow: 'core', situp: 'core', twist: 'core', deadbug: 'core', lmrot: 'core', tgu: 'core', farmer: 'core', ohcarry: 'core', bearhug: 'core', bearhold: 'core',
   run: 'cardio', climber: 'cardio', crawl: 'cardio', jacks: 'warm', circles: 'warm', inchworm: 'warm', legswing: 'warm', catcow: 'warm',
   couch: 'stretch', ham: 'stretch', pigeon: 'stretch', child: 'stretch', door: 'stretch', tri: 'stretch', wrist: 'stretch', thread: 'stretch', lat: 'stretch', bic: 'stretch', cobra: 'stretch', quad: 'stretch' };
+// ---------- PICTURES v2: cleaner style + accurate movements ----------
+(function () {
+  // joints: head, neck, hip, knee1, foot1, knee2, foot2, elbow1, hand1, elbow2, hand2
+  function J(a) { return a; }
+  function shift(p, dx, dy) { return p.map(function (v, i) { return i % 2 ? v + dy : v + dx; }); }
+  var HANG = [55,7, 52,14, 50,42, 50,62,50,82, 50,62,46,80, 53,0,54,-14, 53,0,54,-14];
+  var BAR = ['h', 34, 72, -14, 1];
+  var STF = [50,14,50,22,50,50, 46,70,45,90, 54,70,55,90, 40,36,36,50, 60,36,64,50];   // front view standing
+  var HIPS = [50,14,50,22,50,50, 48,70,47,90, 52,70,53,90, 38,38,44,48, 62,38,56,48];   // front view, hands on hips
+  var LIE = [82,84, 74,86, 46,86, 34,72,24,90, 34,72,24,90];                          // on back, knees bent
+  var BENCH = ['n', 24, 68, 62];
+  var BP_DOWN = [82,62, 74,66, 46,66, 30,70,26,90, 30,70,26,90, 68,74,72,58, 68,74,72,58];
+  var BP_UP = [82,62, 74,66, 46,66, 30,70,26,90, 30,70,26,90, 73,52,73,38, 73,52,73,38];
+  var WK1 = [50,14,50,22,50,50, 57,70,60,90, 43,70,40,90];
+  var WK2 = [50,14,50,22,50,50, 43,70,40,90, 57,70,60,90];
+  var QUAD = [74,60, 66,66, 40,66, 42,86,22,90, 42,86,22,90, 66,78,66,90, 66,78,66,90];
+  var P3 = {
+    pullup: [[HANG, [BAR]], [[55,-12, 52,-5, 50,22, 53,42,49,60, 53,42,47,60, 63,-1,54,-14, 63,-1,54,-14], [BAR]]],
+    kneeraise: [[HANG, [BAR]], [[55,7, 52,14, 50,42, 66,38,64,58, 66,38,62,58, 53,0,54,-14, 53,0,54,-14], [BAR]]],
+    legraise: [[HANG, [BAR]], [[44,4, 46,11, 48,37, 60,19,62,-3, 60,19,62,-3, 50,-2,54,-14, 50,-2,54,-14], [BAR]]],
+    pushdown: [[[52,14, 50,22, 49,50, 50,70,50,90, 50,70,50,90, 54,37,62,27, 54,37,62,27], [['w',90], ['c',86,-14,16]]],
+               [[52,14, 50,22, 49,50, 50,70,50,90, 50,70,50,90, 54,37,58,51, 54,37,58,51], [['w',90], ['c',86,-14,16]]]],
+    dip: [[[52,10, 50,18, 48,46, 54,62,42,72, 54,62,42,72, 51,32,52,46, 51,32,52,46], [['h',38,66,47,1]]],
+          [[52,24, 50,32, 48,60, 54,76,42,86, 54,76,42,86, 38,40,52,46, 38,40,52,46], [['h',38,66,47,1]]]],
+    benchdip: [[[47,32, 44,40, 48,66, 68,72,86,90, 68,72,86,90, 42,53,40,66, 42,53,40,66], [['n',24,66,22]]],
+               [[48,46, 46,54, 48,80, 68,80,86,90, 68,80,86,90, 33,58,40,66, 33,58,40,66], [['n',24,66,22]]]],
+    bench: [[BP_DOWN, [BENCH, ['p',72,57]]], [BP_UP, [BENCH, ['p',73,37]]]],
+    dbbench: [[BP_DOWN, [BENCH, ['d',72,57]]], [BP_UP, [BENCH, ['d',73,37]]]],
+    fly: [[[90,58, 78,58, 50,58, 32,54,14,52, 32,62,14,64, 77,52,75,49, 77,64,75,67], [['G'], ['n0',42,52,46,12], ['d',75,48], ['d',75,68]]],
+          [[90,58, 78,58, 50,58, 32,54,14,52, 32,62,14,64, 76,45,74,32, 76,71,74,84], [['G'], ['n0',42,52,46,12], ['d',74,31], ['d',74,85]]]],
+    cablefly: [[[50,14,50,22,50,50, 45,70,43,90, 55,70,57,90, 37,26,25,30, 63,26,75,30], [['w',6], ['w',94], ['c',8,-16,16], ['c',92,-16,20]]],
+               [[50,14,50,22,50,50, 45,70,43,90, 55,70,57,90, 41,32,48,40, 59,32,52,40], [['w',6], ['w',94], ['c',8,-16,16], ['c',92,-16,20]]]],
+    kickback: [[[72,40, 64,44, 38,56, 48,72,50,90, 48,72,50,90, 52,48,52,62, 66,58,66,72], [['d',52,64]]],
+               [[72,40, 64,44, 38,56, 48,72,50,90, 48,72,50,90, 52,48,39,52, 66,58,66,72], [['d',37,52]]]],
+    facepull: [[[52,14, 50,22, 49,50, 50,70,50,90, 50,70,50,90, 63,24,77,26, 63,24,77,26], [['w',92], ['c',90,26,16]]],
+               [[51,14, 50,22, 49,50, 50,70,50,90, 50,70,50,90, 43,18,57,12, 43,18,57,12], [['w',92], ['c',90,26,16]]]],
+    revfly: [[[74,44, 66,48, 40,56, 46,72,48,90, 46,72,48,90, 66,62,66,76, 66,62,66,76], [['d',66,78]]],
+             [[74,44, 66,48, 40,56, 46,72,48,90, 46,72,48,90, 58,50,50,46, 72,50,80,46], [["d",50,46], ["d",80,46]]]],
+    invrow: [[[78,86, 70,84, 42,87, 26,88,10,90, 26,88,10,90, 70,70,70,56, 70,70,70,56], [['h',56,88,56,1]]],
+             [[76,58, 68,64, 42,76, 26,83,10,90, 26,83,10,90, 56,60,70,56, 56,60,70,56], [['h',56,88,56,1]]]],
+    nordic: [[[42,30, 40,38, 40,66, 40,88,20,90, 40,88,20,90, 47,48,52,40, 47,48,52,40], [['x',12,84,12,6]]],
+             [[86,52, 80,58, 58,74, 40,88,20,90, 40,88,20,90, 86,66,90,78, 86,66,90,78], [['x',12,84,12,6]]]],
+    pistol: [[[50,14,50,22,50,50, 50,70,50,90, 56,68,62,84, 54,36,60,48, 54,36,60,48]],
+             [[58,36, 52,42, 40,66, 58,74,52,90, 58,64,76,60, 64,40,78,38, 64,40,78,38]]],
+    leanback: [[J([50,14,50,22,50,50, 50,70,50,90, 50,70,50,90, 58,34,66,36, 58,34,66,36])],
+               [[37,28, 37,36, 45,62, 63,72,53,90, 63,72,53,90, 50,36,64,36, 50,36,64,36]]],
+    bsquat: [[[51,14, 50,22, 50,50, 50,70,50,90, 50,70,50,90, 42,30,46,20, 42,30,46,20], [['p',47,20]]],
+             [[56,32, 50,40, 38,66, 56,72,52,90, 56,72,52,90, 42,48,46,38, 42,48,46,38], [['p',47,38]]]],
+    fsquat: [[[51,14, 50,22, 50,50, 50,70,50,90, 50,70,50,90, 61,30,57,22, 61,30,57,22], [['p',58,22]]],
+             [[54,30, 51,38, 40,64, 58,70,52,90, 58,70,52,90, 62,46,58,38, 62,46,58,38], [['p',59,38]]]],
+    ohsquat: [[[50,14,50,22,50,50, 50,70,50,90, 50,70,50,90, 51,8,51,-6, 51,8,51,-6], [['p',51,-7]]],
+              [[54,34, 48,40, 38,66, 56,72,52,90, 56,72,52,90, 49,26,50,12, 49,26,50,12], [['p',50,11]]]],
+    zercher: [[[50,14,50,22,50,50, 50,70,50,90, 50,70,50,90, 56,36,62,32, 56,36,62,32], [['p',60,36]]],
+              [[56,32,50,40,38,66,56,72,52,90,56,72,52,90, 56,54,62,48, 56,54,62,48], [['p',60,52]]]],
+    jefferson: [[[50,14,50,22,50,50, 42,70,36,90, 58,70,64,90, 46,36,49,50, 54,36,51,50], [['d',50,53]]],
+                [[50,30,50,38,50,64, 36,72,36,90, 64,72,64,90, 46,52,49,66, 54,52,51,66], [['d',50,69]]]],
+    sidekick: [[HIPS], [[46,14, 48,22, 50,50, 48,70,47,90, 68,58,86,66, 38,38,44,48, 62,38,56,48]]],
+    bandwalk: [[[50,20,50,28,50,56, 42,72,40,90, 58,72,60,90, 38,42,44,54, 62,42,56,54], [['c',42,74,10]]],
+               [[54,20,54,28,54,56, 46,72,44,90, 64,72,70,90, 42,42,48,54, 66,42,60,54], [['c',46,74,10]]]],
+    latlunge: [[[50,14,50,22,50,50, 42,70,34,90, 58,70,66,90, 42,38,47,50, 58,38,53,50]],
+               [[43,28, 44,36, 46,64, 30,72,32,90, 57,77,68,90, 38,44,46,52, 52,44,46,52]]],
+    skater: [[[47,18, 46,26, 42,52, 40,70,38,90, 46,72,30,84, 56,36,64,44, 36,36,30,46]],
+             [[53,18, 54,26, 58,52, 54,72,70,84, 60,70,62,90, 44,36,36,46, 64,36,70,44]]],
+    pallof: [[[50,14,50,22,50,50, 45,70,43,90, 55,70,57,90, 40,36,50,36, 60,36,50,36], [['w',94], ['c',92,36,16]]],
+             [[50,14,50,22,50,50, 45,70,43,90, 55,70,57,90, 46,34,50,40, 54,34,50,40], [['w',94], ['c',92,36,16]]]],
+    zpress: [[[42,52, 40,60, 40,88, 60,88,80,88, 60,88,80,88, 48,68,46,56, 48,68,46,56], [['p',47,55]]],
+             [[42,52, 40,60, 40,88, 60,88,80,88, 60,88,80,88, 41,46,42,32, 41,46,42,32], [['p',42,31]]]],
+    superman: [[[84,84, 76,87, 48,88, 30,89,12,89, 30,89,12,89, 88,87,98,86, 88,87,98,86]],
+               [[82,78, 74,83, 48,88, 30,86,13,80, 30,86,13,80, 86,77,96,71, 86,77,96,71]]],
+    calfstretch: [[[70,22, 64,30, 50,54, 66,72,62,90, 40,72,30,90, 76,30,86,28, 76,30,86,28], [['w',90]]],
+                  [[72,24, 66,32, 54,56, 72,72,62,90, 42,73,30,90, 78,32,86,28, 78,32,86,28], [['w',90]]]],
+    seatcalf: [[[46,28, 44,36, 44,64, 64,64,64,88, 64,64,64,88, 54,48,62,58, 54,48,62,58], [['n',22,66,30], ['d',64,61]]],
+               [[46,24, 44,32, 44,60, 64,59,65,84, 64,59,65,84, 54,44,62,54, 54,44,62,54], [['n',22,66,30], ['d',64,56]]]],
+    crunch: [[LIE.concat([82,76,84,80, 82,76,84,80])], [[76,70, 68,77, 46,86, 34,72,24,90, 34,72,24,90, 74,66,78,72, 74,66,78,72]]],
+    vup: [[[86,85, 78,88, 50,88, 32,88,14,88, 32,88,14,88, 90,87,98,86, 90,87,98,86]],
+          [[68,56, 64,64, 48,86, 36,68,26,50, 36,68,26,50, 52,56,38,52, 52,56,38,52]]],
+    sidebend: [[[50,14,50,22,50,50, 47,70,46,90, 53,70,54,90, 40,36,36,50, 62,38,56,48], [['d',36,52]]],
+               [[42,16, 45,24, 50,50, 47,70,46,90, 53,70,54,90, 36,38,30,52, 58,38,54,48], [['d',30,54]]]],
+    spinal: [[LIE.concat([66,88,58,90, 82,88,94,88])], [[82,84, 74,86, 46,86, 38,84,26,90, 38,84,26,90, 66,88,58,90, 82,88,94,88]]],
+    hipcirc: [[[50,14,50,22,46,50, 48,70,47,90, 52,70,53,90, 38,38,42,48, 60,38,52,48]],
+              [[50,14,50,22,54,50, 48,70,47,90, 52,70,53,90, 40,38,48,48, 62,38,58,48]]],
+    boxing: [[[56,14, 54,22, 50,50, 58,70,62,90, 44,70,38,90, 58,34,62,24, 56,36,62,26]],
+             [[58,14, 56,22, 50,50, 58,70,62,90, 44,70,38,90, 68,22,82,22, 56,36,62,26]]],
+    march: [[WK1.slice(0,6).concat([66,54,66,72, 48,70,48,90, 44,36,42,48, 58,36,62,46])],
+            [WK1.slice(0,6).concat([48,70,48,90, 66,54,66,72, 58,36,62,46, 44,36,42,48])]],
+    rope: [[[50,14,50,22,50,50, 51,70,50,88, 49,70,50,88, 55,38,58,48, 45,38,42,48], [['r','M58 48 Q50 -60 42 48']]],
+           [[50,10,50,18,50,46, 52,66,50,84, 48,66,50,84, 55,34,58,44, 45,34,42,44], [['R','M58 44 Q50 136 42 44']]]],
+    xbody: [[[50,14,50,22,50,50, 47,70,46,90, 53,70,54,90, 60,32,72,30, 42,40,58,32]]],
+    neck: [[[43,16, 50,23, 50,50, 47,70,46,90, 53,70,54,90, 38,14,42,7, 60,36,62,50]]],
+    butterfly: [[[50,44, 50,52, 50,80, 31,82,47,88, 69,82,53,88, 43,68,47,86, 57,68,53,86]],
+                [[50,44, 50,52, 50,80, 29,86,47,88, 71,86,53,88, 43,68,47,86, 57,68,53,86]]],
+    boxjump: [[[56,32,50,40,38,66,56,72,52,90,56,72,52,90,44,52,36,60,44,52,36,60], [['x',62,70,30,20]]],
+              [[82,14,76,22,66,48,82,54,78,70,82,54,78,70,84,30,94,30,84,30,94,30], [['x',62,70,30,20]]]],
+    rackcarry: [[WK1.concat([60,38,57,28, 60,38,57,28]), [['k',59,27]]], [WK2.concat([60,38,57,28, 60,38,57,28]), [['k',59,27]]]],
+    shouldercarry: [[WK1.concat([56,30,48,20, 42,36,40,50]), [['b',44,19,9,6]]], [WK2.concat([56,30,48,20, 42,36,40,50]), [['b',44,19,9,6]]]],
+    ohtri: [[[50,14,50,22,50,50, 50,70,50,90, 50,70,50,90, 54,6,42,12, 54,6,42,12], [['d',42,14]]],
+            [[50,14,50,22,50,50, 50,70,50,90, 50,70,50,90, 52,8,51,-6, 52,8,51,-6], [['d',51,-8]]]],
+    birddog: [[QUAD], [[74,60, 66,66, 40,66, 22,66,4,64, 42,86,22,90, 66,78,66,90, 78,62,92,60]]],
+    downdog: [[[70,78, 64,72, 48,52, 36,71,24,90, 36,71,24,90, 68,82,72,90, 68,82,72,90]],
+              [[71,79, 65,73, 46,50, 35,70,25,90, 35,70,25,90, 69,82,73,90, 69,82,73,90]]]
+  };
+  for (var k in P3) POSES[k] = P3[k];
+
+  var FK3 = [
+    [/band-assisted pull|pull-up|pullup|chin-up|chinup/, 'pullup'], [/hanging knee/, 'kneeraise'], [/hanging leg|toes to bar|toes-to-bar/, 'legraise'],
+    [/cable ext/, 'pushdown'], [/pushdown|push-down/, 'pushdown'], [/bench dip/, 'benchdip'], [/\bdips?\b/, 'dip'],
+    [/champagne|butterfly db ext|butterfly twist|overhead triceps ext|db overhead triceps/, 'ohtri'],
+    [/barbell bench|close-grip bench/, 'bench'], [/chest press|single-arm press|finisher press|incline db press|db bench/, 'dbbench'],
+    [/cable fly/, 'cablefly'], [/pec fly|chest fly/, 'fly'], [/butterfly stretch/, 'butterfly'],
+    [/kickback/, 'kickback'], [/face pull/, 'facepull'], [/reverse fly/, 'revfly'], [/inverted row/, 'invrow'], [/meadows/, 'lmrow'],
+    [/nordic/, 'nordic'], [/pistol/, 'pistol'], [/lean-back squat/, 'leanback'], [/jefferson/, 'jefferson'],
+    [/overhead squat/, 'ohsquat'], [/zercher squat/, 'zercher'], [/front squat|front rack squat/, 'fsquat'],
+    [/back squat|box squat|pause squat|tempo squat/, 'bsquat'], [/pallof/, 'pallof'], [/z press/, 'zpress'],
+    [/side kick/, 'sidekick'], [/lateral walk/, 'bandwalk'], [/lateral lunge|cossack/, 'latlunge'],
+    [/skater squat/, 'lunge'], [/skaters|lateral shuffle/, 'skater'], [/superman|back extension/, 'superman'],
+    [/calf stretch|ankle rock/, 'calfstretch'], [/seated calf/, 'seatcalf'], [/twist crunch|crunch \(|straight crunch|^crunch/, 'crunch'],
+    [/v-up/, 'vup'], [/side bend/, 'sidebend'], [/spinal twist/, 'spinal'], [/hip circle/, 'hipcirc'], [/shadow box/, 'boxing'],
+    [/marching/, 'march'], [/jump rope|double under/, 'rope'], [/cross-body shoulder/, 'xbody'], [/cross-body hammer/, 'curl'],
+    [/neck stretch/, 'neck'], [/box jump/, 'boxjump'], [/front rack carry|bottoms-up/, 'rackcarry'], [/shoulder carry/, 'shouldercarry'],
+    [/glute drive/, 'bridge'], [/bird dog/, 'birddog'], [/downward dog/, 'downdog'], [/copenhagen/, 'sideplank'],
+    [/barbell front squat/, 'fsquat'], [/kb cleans|muscle clean/, 'hangclean']
+  ];
+  var prevKey = figKey;
+  figKey = function (name) {
+    var n = String(name || '').toLowerCase();
+    for (var i = 0; i < FK3.length; i++) if (FK3[i][0].test(n)) return FK3[i][1];
+    return prevKey(name);
+  };
+  var G = { pullup: 'pull', kneeraise: 'core', legraise: 'core', pushdown: 'push', dip: 'push', benchdip: 'push', ohtri: 'push', bench: 'push', dbbench: 'push',
+    cablefly: 'push', fly: 'push', kickback: 'push', facepull: 'pull', revfly: 'pull', invrow: 'pull', nordic: 'hinge', pistol: 'legs', leanback: 'legs',
+    jefferson: 'legs', ohsquat: 'legs', zercher: 'legs', fsquat: 'legs', bsquat: 'legs', pallof: 'core', zpress: 'push', sidekick: 'legs', bandwalk: 'warm',
+    latlunge: 'legs', skater: 'cardio', superman: 'core', calfstretch: 'stretch', seatcalf: 'legs', crunch: 'core', vup: 'core', sidebend: 'core', spinal: 'stretch',
+    hipcirc: 'warm', boxing: 'cardio', march: 'warm', rope: 'cardio', xbody: 'stretch', neck: 'stretch', butterfly: 'stretch', boxjump: 'legs',
+    rackcarry: 'core', shouldercarry: 'core', birddog: 'core', downdog: 'stretch' };
+  for (var g in G) KG[g] = G[g];
+
+  // ---- props ----
+  var D = '#2f3447', BACKT = { w: 1, x: 1, h: 1, n: 1, n0: 1 };
+  function art(p) {
+    var t = p[0];
+    if (t === 'h') { // bar x1..x2 at y, optional posts
+      var s = '<line x1="' + p[1] + '" y1="' + p[3] + '" x2="' + p[2] + '" y2="' + p[3] + '" stroke="#5b6274" stroke-width="2.6" stroke-linecap="round"/>';
+      if (p[4]) s = '<line x1="' + p[1] + '" y1="' + p[3] + '" x2="' + p[1] + '" y2="92" stroke="#c3c9d4" stroke-width="2.4"/><line x1="' + p[2] + '" y1="' + p[3] + '" x2="' + p[2] + '" y2="92" stroke="#c3c9d4" stroke-width="2.4"/>' + s;
+      return s;
+    }
+    if (t === 'n') return '<rect x="' + p[1] + '" y="' + p[2] + '" width="' + p[3] + '" height="5" rx="2" fill="#6d7486"/><rect x="' + (p[1] + 3) + '" y="' + (p[2] + 5) + '" width="3" height="' + (92 - p[2] - 5) + '" fill="#a9afbc"/><rect x="' + (p[1] + p[3] - 6) + '" y="' + (p[2] + 5) + '" width="3" height="' + (92 - p[2] - 5) + '" fill="#a9afbc"/>';
+    if (t === 'n0') return '<rect x="' + p[1] + '" y="' + p[2] + '" width="' + p[3] + '" height="' + p[4] + '" rx="3" fill="#8a91a2" opacity=".55"/>';
+    if (t === 'r' || t === 'R') return '<path d="' + p[1] + '" fill="none" stroke="#e76f51" stroke-width="1.4" stroke-dasharray="' + (t === 'R' ? '0' : '0') + '"/>';
+    if (t === 'w') return '<rect x="' + (p[1] - 3) + '" y="-24" width="6" height="116" fill="#dfe3ea"/>';
+    if (t === 'x') return '<rect x="' + p[1] + '" y="' + p[2] + '" width="' + p[3] + '" height="' + p[4] + '" rx="2" fill="#c9a77c"/><rect x="' + p[1] + '" y="' + p[2] + '" width="' + p[3] + '" height="3" fill="#a9875c"/>';
+    if (t === 'G' || t === 'c') return '';
+    return propArt(p);
+  }
+  propsSvg = function (pa, pb, layer) {
+    pa = pa || []; pb = pb || []; var s = '', n = Math.max(pa.length, pb.length), two = pb.length > 0;
+    function inLayer(p) { return !!BACKT[p[0]] === (layer === 'back'); }
+    for (var i = 0; i < n; i++) {
+      var a = pa[i], b = pb[i];
+      if (a && b && a[0] === b[0] && a[0] !== 'r') {
+        if (!inLayer(a)) continue;
+        if (a[0] === 'l') { s += landmine(a, b); continue; }
+        if (BACKT[a[0]] || a[0] === 'c' || a[0] === 'G') { s += art(a); continue; }
+        var dx = b[1] - a[1], dy = b[2] - a[2];
+        s += '<g>' + art(a) + ((dx || dy) ? '<animateTransform attributeName="transform" type="translate" values="0 0;0 0;' + dx + ' ' + dy + ';' + dx + ' ' + dy + ';0 0" ' + KT + '/>' : '') + '</g>';
+      } else {
+        [[a, '1;1;0;0;1'], [b, '0;0;1;1;0']].forEach(function (q) {
+          var p = q[0]; if (!p || !inLayer(p)) return;
+          var h = p[0] === 'l' ? landmine(p) : art(p);
+          s += two ? '<g opacity="' + q[1].split(';')[0] + '">' + h + '<animate attributeName="opacity" values="' + q[1] + '" ' + KT + '/></g>' : h;
+        });
+      }
+    }
+    return s;
+  };
+
+  // ---- figure renderer: outlined limbs, rounded joints, face direction, softer floor ----
+  fig = function (name, size, still) {
+    var k = figKey(name), P = k && POSES[k];
+    if (!P) return size === 'th' ? '<span class="fig th none"></span>' : '';
+    if (still && P[1]) P = [P[1]];
+    var A = P[0][0], B = (P[1] && !still) ? P[1][0] : null;
+    var pa = P[0][1] || [], pb = (P[1] && !still) ? (P[1][1] || []) : null;
+    var top = pa.some(function (p) { return p[0] === 'G'; });
+    var OL = '#1f2a36';
+    function an(i, d) { return B ? anA(i, A[d], B[d]) : ''; }
+    function seg(i, j, c, w) {
+      var geo = 'x1="' + A[i] + '" y1="' + A[i + 1] + '" x2="' + A[j] + '" y2="' + A[j + 1] + '"';
+      var am = B ? anA('x1', A[i], B[i]) + anA('y1', A[i + 1], B[i + 1]) + anA('x2', A[j], B[j]) + anA('y2', A[j + 1], B[j + 1]) : '';
+      return '<line ' + geo + ' stroke="' + OL + '" stroke-width="' + (w + 2) + '" stroke-linecap="round">' + am + '</line>' +
+        '<line ' + geo + ' stroke="' + c + '" stroke-width="' + w + '" stroke-linecap="round">' + am + '</line>';
+    }
+    function dot(i, r, c, dx, dy, ol) {
+      dx = dx || 0; dy = dy || 0;
+      return '<circle cx="' + (A[i] + dx) + '" cy="' + (A[i + 1] + dy) + '" r="' + r + '" fill="' + c + '"' + (ol ? ' stroke="' + OL + '" stroke-width="1"' : '') + '>' +
+        (B ? anA('cx', A[i] + dx, B[i] + dx) + anA('cy', A[i + 1] + dy, B[i + 1] + dy) : '') + '</circle>';
+    }
+    function cable(p) {
+      var j = p[3];
+      return '<circle cx="' + p[1] + '" cy="' + p[2] + '" r="2.4" fill="#5b6274"/><line x1="' + p[1] + '" y1="' + p[2] + '" x2="' + A[j] + '" y2="' + A[j + 1] + '" stroke="#5b6274" stroke-width="1.1">' +
+        (B ? anA('x2', A[j], B[j]) + anA('y2', A[j + 1], B[j + 1]) : '') + '</line>';
+    }
+    var SK = '#f0bd93', SK2 = '#cf966c', TOP = '#2a9d8f', SH = '#264653', SH2 = '#1b323c', SHOE = '#e76f51', SHOE2 = '#b9533a', HAIR = '#3a2a20';
+    var s = '<svg class="fig ' + size + '" viewBox="0 -24 100 118" aria-label="' + esc(name) + '">';
+    if (!top) s += '<rect x="-10" y="92" width="120" height="6" fill="#dde3ec"/><line x1="-10" y1="92.4" x2="110" y2="92.4" stroke="#c9d0db" stroke-width="0.8"/>';
+    s += propsSvg(pa, pb, 'back');
+    if (!top) s += '<ellipse cx="' + A[4] + '" cy="92.6" rx="20" ry="2.2" fill="#000" opacity=".1">' + (B ? anA('cx', A[4], B[4]) : '') + '</ellipse>';
+    s += seg(4, 10, SH2, 7.6) + seg(10, 12, SK2, 5.6) + dot(12, 3.3, SHOE2, 1.2, 0, 1);
+    s += seg(2, 18, SK2, 5.2) + seg(18, 20, SK2, 4.4) + dot(20, 2.9, SK2, 0, 0, 1);
+    pa.forEach(function (p) { if (p[0] === 'c' && p[3] === 20) s += cable(p); });
+    s += propsSvg(pa, pb, 'front');
+    s += seg(2, 4, TOP, 12) + dot(4, 5.4, SH);
+    s += seg(4, 6, SH, 8.2) + seg(6, 8, SK, 6) + dot(8, 3.5, SHOE, 1.2, 0, 1);
+    // head with hair cap and a face-side highlight
+    s += dot(0, 7.2, SK, 0, 0, 1) + dot(0, 5.4, HAIR, 0, -2.4) + dot(0, 6.2, SK, 0, 0.8);
+    pa.forEach(function (p) { if (p[0] === 'c' && p[3] !== 20) s += cable(p); });
+    s += seg(2, 14, SK, 5.6) + seg(14, 16, SK, 4.6) + dot(16, 3.1, SK, 0, 0, 1);
+    return s + '</svg>';
+  };
+})();
+
 function baseName(n) { return String(n || '').toLowerCase().replace(/^round \d+:\s*/, '').replace(/:\s*(left|right)$/, '').trim(); }
 function groupOf(name) {
   var b = baseName(name);
