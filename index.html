@@ -563,18 +563,129 @@ var STR_DAYS = {
     wod: null, cooldown: cp(CD_GEN) }
 };
 
+
+// ---- KnightsGym-style COMBOS: 3 movements back-to-back, 3 rounds, rest only after the combo ----
+function CB(name, grp, cue, reps, w, rest, note, last) { return SL(name, grp, cue, 3, reps, w, rest, note, last); }
+var COMBO_DAYS = {
+  cmb1: { short: 'Chest+bi', title: 'Combos · Chest + biceps', focus: '3 combos · back-to-back · 3 rounds · ~35 min',
+    warmup: cp(WU_GEN),
+    strength: [
+      CB('DB floor press', 'A', 'Elbows 45°, press up, chest works first.', '10', '40–50 lb each hand', 0, 'Go straight to: Z-bar curl.'),
+      CB('Z-bar curl', 'A', 'Elbows pinned, no swing, 2 s down.', '10', 'work', 0, 'Go straight to: Push-ups.'),
+      CB('Push-ups', 'A', 'Straight line, chest to floor.', '10', 'Bodyweight', 90, 'Then rest 90 s.', true),
+      CB('Incline DB press', 'B', 'Chest up on an incline, press over the eyes.', '10', '30–40 lb each hand', 0, 'Go straight to: DB hammer curl.'),
+      CB('DB hammer curl', 'B', 'Palms in, curl to shoulder, 2 s down.', '10', '20–30 lb each hand', 0, 'Go straight to: DB chest fly (floor).'),
+      CB('DB chest fly (floor)', 'B', 'Open wide, hug back up, slight elbow bend.', '12', '20–25 lb each hand', 75, 'Then rest 75 s.', true),
+      CB('Hesi DB floor press', 'C', 'Pause 1 s at the bottom, then press.', '8', '25–40 lb each hand', 0, 'Go straight to: Incline curl.'),
+      CB('Incline curl', 'C', 'Lie back, arms hang, curl up.', '10', '20–30 lb each hand', 0, 'Go straight to: DB pullover (floor).'),
+      CB('DB pullover (floor)', 'C', 'One DB over chest, lower behind head, pull back.', '10', '30–40 lb', 75, 'Then rest 75 s.', true)
+    ], wod: null, cooldown: cp(CD_GEN) },
+  cchest: { short: 'Chest', title: 'Combos · Chest', focus: '3 combos · back-to-back · 3 rounds · ~40 min',
+    warmup: cp(WU_GEN),
+    strength: [
+      CB('DB floor press', 'A', 'KnightsGym Chest Vol.2 Combo 1 opener. Elbows 45°, press up.', '10', '40–50 lb each hand', 0, 'Go straight to: Alternate pec fly.'),
+      CB('Alternate pec fly', 'A', 'One arm at a time, slight elbow bend, hug back up.', '7', '15–25 lb each hand', 0, 'Go straight to: Short pec fly.'),
+      CB('Short pec fly', 'A', 'Half-range fly, constant tension, no lockout.', '10', '15–25 lb each hand', 0, 'Go straight to: Hesi DB floor press.'),
+      CB('Hesi DB floor press', 'A', 'Pause 1 s at the bottom, then press.', '5', '25–40 lb each hand', 90, 'Then rest 90 s.', true),
+      CB('Incline DB press', 'B', 'Chest up on an incline, press over the eyes.', '10', '30–40 lb each hand', 0, 'Go straight to: Push-ups.'),
+      CB('Push-ups', 'B', 'Straight line, chest to floor.', '10', 'Bodyweight', 0, 'Go straight to: DB pullover (floor).'),
+      CB('DB pullover (floor)', 'B', 'One DB over chest, lower behind head, pull back.', '10', '30–40 lb', 90, 'Then rest 90 s.', true),
+      CB('Landmine press', 'C', 'Half-kneel, press up and forward, ribs down.', '10 / arm', 'Bar + 10–25 lb', 0, 'Go straight to: Close-grip push-up.'),
+      CB('Close-grip push-up', 'C', 'Hands under shoulders, elbows tucked.', '10', 'Bodyweight', 0, 'Go straight to: DB chest fly (floor).'),
+      CB('DB chest fly (floor)', 'C', 'Open wide, hug back up, slight elbow bend.', '12', '20–25 lb each hand', 75, 'Then rest 75 s.', true)
+    ], wod: null, cooldown: cp(CD_GEN) },
+  cback: { short: 'Back', title: 'Combos · Back', focus: '3 combos · back-to-back · 3 rounds · ~40 min',
+    warmup: cp(WU_GEN),
+    strength: [
+      CB('T-bar row', 'A', 'KnightsGym Back Vol.2 opener. Hinge, pull to the belly.', '10', 'Bar + 25–45 lb', 0, 'Go straight to: Dumbbell bent-over row.'),
+      CB('Dumbbell bent-over row', 'A', 'Flat back, pull both DBs to the ribs.', '10', '30–40 lb each hand', 0, 'Go straight to: DB pullover (floor).'),
+      CB('DB pullover (floor)', 'A', 'Stretch the lats, pull back over the chest.', '12', '30–40 lb', 90, 'Then rest 90 s.', true),
+      CB('Pendlay row', 'B', 'Dead-stop each rep from the floor, explode up.', '8', 'Bar + 25–45 lb', 0, 'Go straight to: Reverse fly.'),
+      CB('Reverse fly', 'B', 'Hinge, raise DBs out to the sides, squeeze rear delts.', '12', '10–20 lb each hand', 0, 'Go straight to: Shrug.'),
+      CB('Shrug', 'B', 'Straight up, hold 1 s, no rolling.', '15', '40–50 lb each hand', 90, 'Then rest 90 s.', true),
+      CB('KB high pull', 'C', 'Hip snap, pull the bell to chin height.', '10', '35–40 lb', 0, 'Go straight to: Meadows row.'),
+      CB('Meadows row', 'C', 'One arm on a bench, row the bar end to the hip.', '10 / arm', 'Bar + 10–25 lb', 0, 'Go straight to: Dumbbell bent-over row.'),
+      CB('Dumbbell bent-over row', 'C', 'Controlled, squeeze the shoulder blades.', '12', '30–40 lb each hand', 75, 'Then rest 75 s.', true)
+    ], wod: null, cooldown: cp(CD_GEN) },
+  cbi: { short: 'Biceps', title: 'Combos · Biceps', focus: '3 combos · back-to-back · 3 rounds · ~30 min',
+    warmup: cp(WU_GEN),
+    strength: [
+      CB('Z-bar curl', 'A', 'Elbows pinned, no swing, 2 s down.', '10', 'work', 0, 'Go straight to: DB hammer curl.'),
+      CB('DB hammer curl', 'A', 'Palms in, curl to shoulder, 2 s down.', '10', '20–30 lb each hand', 0, 'Go straight to: DB concentration curl.'),
+      CB('DB concentration curl', 'A', 'Elbow on inner thigh, squeeze at top.', '10 / arm', '15–25 lb', 75, 'Then rest 75 s.', true),
+      CB('Reverse curl', 'B', 'Palms down, curl for the forearms.', '12', 'work', 0, 'Go straight to: Preacher curl.'),
+      CB('Preacher curl', 'B', 'Upper arm braced, full stretch at bottom.', '10', '20–30 lb', 0, 'Go straight to: DB hammer curl.'),
+      CB('DB hammer curl', 'B', 'Slow negative, no momentum.', '12', '20–30 lb each hand', 75, 'Then rest 75 s.', true),
+      CB('Incline DB curl', 'C', 'Lie back, let the arms hang, curl up.', '10', '20–30 lb each hand', 0, 'Go straight to: Cross-body hammer curl.'),
+      CB('Cross-body hammer curl', 'C', 'Curl across the body to the opposite shoulder.', '10 / arm', '20–30 lb', 0, 'Go straight to: Z-bar curl.'),
+      CB('Z-bar curl', 'C', 'Strict, squeeze at the top.', '12', 'work', 75, 'Then rest 75 s.', true)
+    ], wod: null, cooldown: cp(CD_GEN) },
+  ctri: { short: 'Triceps', title: 'Combos · Triceps', focus: '3 combos · back-to-back · 3 rounds · ~30 min',
+    warmup: cp(WU_GEN),
+    strength: [
+      CB('Skull crushers', 'A', 'KnightsGym Tricep combo. Lower to the forehead, extend.', '10', 'work', 0, 'Go straight to: Bench dip.'),
+      CB('Bench dip', 'A', 'Hands on a bench, lower until elbows 90°.', '12', 'Bodyweight', 0, 'Go straight to: DB kickback.'),
+      CB('DB kickback', 'A', 'Hinge, upper arm fixed, extend back.', '12 / arm', '10–20 lb', 75, 'Then rest 75 s.', true),
+      CB('Overhead triceps extension (DB)', 'B', 'One DB behind the head, extend up.', '10', '30–40 lb', 0, 'Go straight to: Close-grip DB floor press.'),
+      CB('Close-grip DB floor press', 'B', 'DBs together, elbows tucked, press.', '10', '30–40 lb each hand', 0, 'Go straight to: Diamond push-up.'),
+      CB('Diamond push-up', 'B', 'Hands form a diamond under the chest.', '10', 'Bodyweight', 75, 'Then rest 75 s.', true),
+      CB('Z-bar skull crusher', 'C', 'Bar to the forehead, elbows still.', '10', 'work', 0, 'Go straight to: DB kickback.'),
+      CB('DB kickback', 'C', 'Squeeze the triceps at full extension.', '12 / arm', '10–20 lb', 0, 'Go straight to: Bench dip.'),
+      CB('Bench dip', 'C', 'Controlled, full range.', '15', 'Bodyweight', 75, 'Then rest 75 s.', true)
+    ], wod: null, cooldown: cp(CD_GEN) },
+  clegs: { short: 'Legs', title: 'Combos · Legs', focus: '3 combos · back-to-back · 3 rounds · ~45 min',
+    warmup: cp(WU_GEN),
+    strength: [
+      CB('Goblet squat', 'A', 'Bell at the chest, sit deep, stand tall.', '12', '35–50 lb', 0, 'Go straight to: Walking lunges.'),
+      CB('Walking lunges', 'A', 'Long step, back knee kisses the floor.', '10 / leg', '20–30 lb each hand', 0, 'Go straight to: KB swings.'),
+      CB('KB swings', 'A', 'Hip snap, bell to eye level.', '15', '35–40 lb', 90, 'Then rest 90 s.', true),
+      CB('Trap bar deadlift', 'B', 'Chest up, push the floor away.', '8', 'work', 0, 'Go straight to: Bulgarian split squat.'),
+      CB('Bulgarian split squat', 'B', 'Rear foot elevated, drop straight down.', '8 / leg', '20–30 lb each hand', 0, 'Go straight to: Calf raise.'),
+      CB('Calf raise', 'B', 'Full stretch, rise onto the toes, hold 1 s.', '20', 'Bodyweight', 90, 'Then rest 90 s.', true),
+      CB('Front squat', 'C', 'Bar on the front rack, elbows high.', '8', 'work', 0, 'Go straight to: Step-up.'),
+      CB('Step-up', 'C', 'Drive through the whole foot, stand tall.', '10 / leg', '20–30 lb each hand', 0, 'Go straight to: Glute bridges.'),
+      CB('Glute bridges', 'C', 'Squeeze the glutes 2 s at the top.', '15', 'Bodyweight', 75, 'Then rest 75 s.', true)
+    ], wod: null, cooldown: cp(CD_GEN) },
+  csho: { short: 'Shoulders', title: 'Combos · Shoulders + traps', focus: '3 combos · back-to-back · 3 rounds · ~35 min',
+    warmup: cp(WU_GEN),
+    strength: [
+      CB('Overhead press', 'A', 'Ribs down, press overhead, head through.', '10', 'work', 0, 'Go straight to: Lateral raise.'),
+      CB('Lateral raise', 'A', 'Lead with the elbows, stop at shoulder height.', '12', '10–20 lb each hand', 0, 'Go straight to: Front raise.'),
+      CB('Front raise', 'A', 'Raise to eye level, slow down.', '12', '10–20 lb each hand', 75, 'Then rest 75 s.', true),
+      CB('Arnold press', 'B', 'Rotate from palms-in to palms-out as you press.', '10', '25–35 lb each hand', 0, 'Go straight to: Reverse fly.'),
+      CB('Reverse fly', 'B', 'Hinge, raise out to the sides.', '12', '10–20 lb each hand', 0, 'Go straight to: Upright row.'),
+      CB('Upright row', 'B', 'Pull to chin, elbows high and wide.', '12', 'work', 75, 'Then rest 75 s.', true),
+      CB('Shrug', 'C', 'Straight up, hold 1 s.', '15', '40–50 lb each hand', 0, 'Go straight to: KB high pull.'),
+      CB('KB high pull', 'C', 'Hip snap, bell to chin height.', '10', '35–40 lb', 0, 'Go straight to: Farmer carry.'),
+      CB('Farmer carry', 'C', 'Tall posture, walk 30 m.', '30 m', '40–50 lb each hand', 75, 'Then rest 75 s.', true)
+    ], wod: null, cooldown: cp(CD_GEN) },
+  cglute: { short: 'Glutes+core', title: 'Combos · Glutes + core', focus: '3 combos · back-to-back · 3 rounds · ~35 min',
+    warmup: cp(WU_GEN),
+    strength: [
+      CB('Hip thrust', 'A', 'Shoulders on a bench, drive hips up, squeeze.', '12', '35–50 lb', 0, 'Go straight to: Glute bridges.'),
+      CB('Glute bridges', 'A', '2 s squeeze at the top.', '15', 'Bodyweight', 0, 'Go straight to: KB swings.'),
+      CB('KB swings', 'A', 'Hip snap, bell to eye level.', '15', '35–40 lb', 90, 'Then rest 90 s.', true),
+      CB('Goblet squat', 'B', 'Sit deep, knees out.', '12', '35–50 lb', 0, 'Go straight to: Curtsy lunge.'),
+      CB('Curtsy lunge', 'B', 'Step back and across, drop the knee.', '10 / leg', '20–30 lb each hand', 0, 'Go straight to: Plank.'),
+      CB('Plank', 'B', 'Straight line, brace, breathe.', '45 s', 'Bodyweight', 75, 'Then rest 75 s.', true),
+      CB('Russian twist', 'C', 'Rotate side to side, heels down or up.', '20', '15–25 lb', 0, 'Go straight to: Dead bug.'),
+      CB('Dead bug', 'C', 'Opposite arm and leg, low back pressed down.', '10 / side', 'Bodyweight', 0, 'Go straight to: Reverse crunch.'),
+      CB('Reverse crunch', 'C', 'Knees to chest, curl hips off the floor, lower slow.', '12', 'Bodyweight', 75, 'Then rest 75 s.', true)
+    ], wod: null, cooldown: cp(CD_GEN) }
+};
+
 var PROGS, CUR = 'crossfit';
-var PROG_META = { crossfit: ['🔥 CrossFit', 'WODs', '⏱️ WOD'], hiit: ['⚡ HIIT', 'Intervals', '⚡ Intervals'], strength: ['🏋️ Strength', 'Tri-sets', '🔥 Finisher'] };
+var PROG_META = { crossfit: ['🔥 CrossFit', 'WODs', '⏱️ WOD'], hiit: ['⚡ HIIT', 'Intervals', '⚡ Intervals'], strength: ['🏋️ Strength', 'Tri-sets', '🔥 Finisher'], combos: ['🔗 Combos', 'KnightsGym style', '🔥 Finisher'] };
 function initProgs() {
   STR_DAYS.legss = DAYS.legss; delete DAYS.legss;
   STR_DAYS.legss.short = 'Legs'; STR_DAYS.legss.title = 'Strength · Legs tri-sets'; STR_DAYS.legss.focus = '3 tri-sets · 3 rounds + sandbag finisher · ~50 min';
   STR_DAYS.legss.strength = LEG_TRI;
-  PROGS = { crossfit: { days: DAYS, order: DAY_ORDER }, hiit: { days: HIIT_DAYS, order: ['h1', 'h2', 'h3', 'h4'] }, strength: { days: STR_DAYS, order: ['chest', 'back', 'legss', 'shoulders', 's3'] } };
+  PROGS = { crossfit: { days: DAYS, order: DAY_ORDER }, hiit: { days: HIIT_DAYS, order: ['h1', 'h2', 'h3', 'h4'] }, strength: { days: STR_DAYS, order: ['chest', 'back', 'legss', 'shoulders', 's3'] }, combos: { days: COMBO_DAYS, order: ['cmb1', 'cchest', 'cback', 'cbi', 'ctri', 'clegs', 'csho', 'cglute'] } };
 }
 function useProg(p) { CUR = p; DAYS = PROGS[p].days; DAY_ORDER = PROGS[p].order; }
 function renderProgs() {
   var h = '';
-  ['crossfit', 'hiit', 'strength'].forEach(function (p) { h += '<button class="prog' + (CUR === p ? ' active' : '') + '" data-pg="' + p + '">' + PROG_META[p][0] + '<small>' + PROG_META[p][1] + '</small></button>'; });
+  ['crossfit', 'hiit', 'strength', 'combos'].forEach(function (p) { h += '<button class="prog' + (CUR === p ? ' active' : '') + '" data-pg="' + p + '">' + PROG_META[p][0] + '<small>' + PROG_META[p][1] + '</small></button>'; });
   el('progs').innerHTML = h;
   Array.prototype.forEach.call(document.querySelectorAll('.prog'), function (b) { b.onclick = function () { switchProg(b.getAttribute('data-pg')); }; });
 }
@@ -1724,7 +1835,7 @@ function applyProg(v) {
     if (o && o.progs) {
       PROGS = o.progs;
       if ((o.strv || 0) < 4) PROGS.strength = def.strength;
-      ['crossfit', 'hiit', 'strength'].forEach(function (p) { if (!PROGS[p] || !PROGS[p].order || !PROGS[p].order.length) PROGS[p] = def[p]; });
+      ['crossfit', 'hiit', 'strength', 'combos'].forEach(function (p) { if (!PROGS[p] || !PROGS[p].order || !PROGS[p].order.length) PROGS[p] = def[p]; });
       useProg(PROGS[o.cur] ? o.cur : 'crossfit'); return true;
     }
     if (o && o.days && o.order && o.order.length) {
