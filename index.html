@@ -211,7 +211,7 @@
   <div class="header">
     <h1>Home Training <button class="btn ghost" id="editBtn" style="vertical-align:middle;font-size:13px;padding:6px 12px">✏️ Edit</button> <button class="btn ghost" id="calBtn" onclick="openCal()" style="vertical-align:middle;font-size:13px;padding:6px 12px">📅 Calendar</button></h1>
     <p>Pick a program, a day, then a section. Timers beep at 3‑2‑1 (turn your volume on).</p>
-    <button class="btn ghost" id="updBtn" onclick="forceUpdate(this)" style="margin-top:8px;font-size:12px;padding:5px 12px">🔄 Update app</button> <span class="small">v11 · Nov 29</span>
+    <button class="btn ghost" id="updBtn" onclick="forceUpdate(this)" style="margin-top:8px;font-size:12px;padding:5px 12px">🔄 Update app</button> <span class="small">v12 · Nov 29</span>
   </div>
   <div class="progs" id="progs"></div>
   <div class="days" id="days"></div>
@@ -930,7 +930,9 @@ var GEAR = [
   ['db', '💪', 'Dumbbells', /\bDBs?\b|dumbbells?|renegade|\bdevil press|zottman/i],
   ['kb', '🔔', 'Kettlebell', /\bKBs?\b|kettlebells?|goblet|\bswings?\b|turkish get-?up/i, /leg swing/i],
   ['sand', '🎒', 'Sandbag', /sandbag/i],
-  ['bench', '🛋️', 'Bench', /bench(?! press)|bench press|incline|decline|step-?ups?|bulgarian|split squat.*(rear|bench)|hip thrust|chest press|\bfly\b|flys?\b|pullover|preacher|reverse fly|arnold press/i, /floor|cable|knees|standing|push-?up/i],
+  ['bench', '🛋️', 'Flat bench', /bench(?! press)|bench press|step-?ups?|bulgarian|split squat.*(rear|bench)|hip thrust|chest press|\bfly\b|flys?\b|pullover|preacher|arnold press|seated|lying|skull|concentration/i, /floor|cable|knees|standing|reverse fly|^(diamond |close-grip |archer |explosive |pike |decline )?push-?ups?|incline|decline/i],
+  ['incl', '↗️', 'Incline bench', /incline(?! push)|chest-supported|spider curl|\bprone\b|y-raise/i, /floor/i],
+  ['decl', '↘️', 'Decline bench', /decline(?! push)/i],
   ['pull', '🔝', 'Pull-up bar', /pull-?ups?|chin-?ups?|hanging|toes[- ]to[- ]bar|dead hang|knee raise|leg raise.*hang/i],
   ['rings', '⭕', 'Rings / straps', /\brings?\b|\bTRX\b|ring row|ring dip/i],
   ['dip', '⏸️', 'Dip bars', /\bdips?\b/i, /bench dip|hip dip|jerk/i],
@@ -1902,6 +1904,20 @@ var LIB = [
   ["Archer push-up", "One arm bends, the other stays long", "push", "6/side"],
   ["Explosive push-up", "Push hard enough to leave the floor", "push", "6"],
   ["Bench dip", "Hands on the bench behind you, lower and press", "push", "12"],
+  // ---- bench: flat / incline / decline ----
+  ["Flat DB bench press", "Bench flat, feet planted, press the bells over the chest", "push", "10"],
+  ["Incline barbell bench press", "Bench at 30 degrees, lower to the upper chest, press", "push", "8"],
+  ["Decline barbell bench press", "Feet hooked, lower to the lower chest, press", "push", "8"],
+  ["Decline DB press", "Feet hooked on the decline, press over the lower chest", "push", "10"],
+  ["Incline DB squeeze press", "Bench at 30 degrees, bells pressed together, push up hard", "push", "10"],
+  ["Flat DB fly", "Slight bend in the elbows, open wide, hug back up", "push", "12"],
+  ["Incline DB fly", "Bench at 30 degrees, open wide, squeeze at the top", "push", "12"],
+  ["Decline DB fly", "Feet hooked, open wide, hug back up", "push", "12"],
+  ["Seated DB shoulder press", "Bench upright, back on the pad, press overhead", "push", "10"],
+  ["Seated Arnold press", "Bench upright, rotate the palms out as you press", "push", "10"],
+  ["Lying DB triceps extension", "Lie on the bench, lower the bells beside your head, extend", "push", "12"],
+  ["Incline skull crushers (Z-bar)", "Bench at 30 degrees, lower behind the head, extend", "push", "10"],
+  ["Bench push-up (hands up)", "Hands on the bench, body straight, chest to the edge", "push", "15"],
   ["Z press", "Seated on the floor, press overhead, no leg drive", "push", "6"],
   ["DB front raise", "Arms straight, raise to eye level, 2 s down", "push", "12"],
   ["Lu raise", "Front raise to shoulder height, then out to the side", "push", "10"],
@@ -1915,6 +1931,14 @@ var LIB = [
   ["Meadows row", "Landmine, one arm, pull the bar end to your hip", "pull", "8/side"],
   ["Preacher curl", "Elbow braced, curl up, lower slow", "pull", "10"],
   ["Incline curl", "Bench at 45 degrees, let the arms hang, curl", "pull", "10"],
+  ["Incline hammer curl", "Lie back on the incline, palms in, curl", "pull", "10"],
+  ["Spider curl", "Chest on the incline, arms hang straight down, curl", "pull", "10"],
+  ["Seated DB curl", "Bench upright, back on the pad, curl without swinging", "pull", "10"],
+  ["Concentration curl", "Seated on the bench, elbow on the inner thigh, curl slow", "pull", "10/side"],
+  ["Incline DB row (prone)", "Chest on a 30 degree bench, row the bells to your hips", "pull", "10"],
+  ["Incline prone reverse fly", "Chest on the incline, raise the bells out to the sides", "pull", "12"],
+  ["Incline Y-raise", "Chest on the incline, thumbs up, raise the arms into a Y", "pull", "12"],
+  ["DB pullover (bench)", "Upper back across the bench, lower the bell behind your head, pull back", "pull", "12"],
   ["Reverse curl (Z-bar)", "Palms down, curl up, no swing", "pull", "10"],
   ["Band curl", "Stand on the band, curl the handles up", "pull", "15"],
   ["Power snatch", "Wide grip, jump and punch overhead in one move", "power", "3"],
@@ -1937,6 +1961,13 @@ var LIB = [
   ["Dragon flag", "Shoulders down, lower the body as one piece", "core", "5"],
   ["Pallof press", "Band at the chest, press out, resist the twist", "core", "10/side"],
   ["Copenhagen plank", "Top leg on the bench, hips up", "core", "20 s/side", 20],
+  ["Decline sit-up", "Feet hooked, lower back slow, sit up", "core", "12"],
+  ["Decline crunch", "Feet hooked, short range, squeeze the abs", "core", "15"],
+  ["Decline Russian twist", "Feet hooked, lean back, rotate side to side", "core", "20"],
+  ["Decline reverse crunch", "Head at the top, hold the bench, curl the hips up", "core", "12"],
+  ["Lying leg raise (bench)", "Hold the bench behind your head, legs straight up and slowly down", "core", "12"],
+  ["Bench box squat (DB)", "Sit back to the bench, tap, stand up", "legs", "12"],
+  ["Bench hip thrust (DB)", "Shoulders on the bench, bell on the hips, drive up", "hinge", "12"],
   ["Bird dog", "Opposite arm and leg, back flat", "core", "10/side"],
   ["Superman", "Lift the arms and legs, squeeze the glutes", "core", "15"],
   ["Side bend (DB)", "One bell at the side, bend and come back", "core", "12/side"],
@@ -2108,6 +2139,21 @@ var KG = { squat: 'legs', goblet: 'legs', bagsquat: 'legs', lunge: 'legs', lmsqu
     var n = String(name || '').toLowerCase();
     for (var i = 0; i < FK3.length; i++) if (FK3[i][0].test(n)) return FK3[i][1];
     return prevKey(name);
+  };
+  var FK4 = [
+    [/reverse fly/, 'revfly'], [/y-raise/, 'lateral'], [/db fly/, 'fly'],
+    [/prone|chest-supported/, 'dbrow'], [/spider curl|hammer curl|seated db curl|concentration curl/, 'curl'],
+    [/lying db triceps|skull/, 'skull'], [/pullover/, 'skull'],
+    [/seated db shoulder|seated arnold/, 'cleanpress'],
+    [/barbell bench/, 'bench'], [/(incline|decline|flat) db|squeeze press/, 'dbbench'],
+    [/decline sit-up/, 'situp'], [/decline crunch|decline reverse crunch|reverse crunch/, 'crunch'], [/decline russian/, 'twist'],
+    [/lying leg raise/, 'deadbug'], [/bench box squat/, 'goblet'], [/bench hip thrust/, 'bridge'], [/bench push-up/, 'pushup']
+  ];
+  var prevKey4 = figKey;
+  figKey = function (name) {
+    var n = String(name || '').toLowerCase();
+    for (var i = 0; i < FK4.length; i++) if (FK4[i][0].test(n)) return FK4[i][1];
+    return prevKey4(name);
   };
   var G = { pullup: 'pull', kneeraise: 'core', legraise: 'core', pushdown: 'push', dip: 'push', benchdip: 'push', ohtri: 'push', bench: 'push', dbbench: 'push',
     cablefly: 'push', fly: 'push', kickback: 'push', facepull: 'pull', revfly: 'pull', invrow: 'pull', nordic: 'hinge', pistol: 'legs', leanback: 'legs',
