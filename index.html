@@ -105,6 +105,7 @@
   .pkl { overflow-y: auto; flex: 1; min-height: 120px; }
   .pki { display: flex; align-items: center; gap: 10px; padding: 8px 4px; border-bottom: 1px solid #f0f0f0; cursor: pointer; }
   .pki:hover { background: #fff8d6; }
+.ssg{border:2px solid #14b8a6;background:#ecfdfb;border-radius:14px;padding:10px 8px 2px;margin-bottom:14px}.ssgh{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;padding:0 6px 8px;color:#0f766e;font-weight:800;font-size:15px;text-transform:uppercase;letter-spacing:.03em}.ssgh small{font-size:12px;font-weight:600;text-transform:none;letter-spacing:0;color:#3f7f78}.ssg .card{margin-bottom:8px;box-shadow:0 1px 2px rgba(0,0,0,.08)}.ssg .ssc{border-left:3px solid #14b8a6}
 .sstag{background:#14b8a6;color:#04201d;border-radius:6px;padding:1px 6px;font-size:.8em;margin-right:4px}.sshead{font-size:13px;font-weight:700;color:#14b8a6;margin-bottom:8px;text-transform:uppercase;letter-spacing:.04em}.ssc{border-left:3px solid #14b8a6}
 .progs{display:flex;gap:6px;margin-bottom:10px;background:#1a1a2e;padding:5px;border-radius:12px}.prog{flex:1;padding:10px 4px;border:none;border-radius:9px;background:transparent;color:#cfd3dc;font-weight:800;font-size:14px;cursor:pointer}.prog.active{background:#ffd700;color:#1a1a2e}.prog small{display:block;font-weight:500;font-size:10px;opacity:.75}
 .ivl{display:inline-block;padding:3px 10px;border-radius:20px;font-weight:800;font-size:13px;margin-bottom:4px}.ivl.work{background:#16a34a;color:#fff}.ivl.rest{background:#64748b;color:#fff}
@@ -143,7 +144,7 @@
   <div class="header">
     <h1>Home Training <button class="btn ghost" id="editBtn" style="vertical-align:middle;font-size:13px;padding:6px 12px">✏️ Edit</button></h1>
     <p>Pick a program, a day, then a section. Timers beep at 3‑2‑1 (turn your volume on).</p>
-    <button class="btn ghost" id="updBtn" onclick="forceUpdate(this)" style="margin-top:8px;font-size:12px;padding:5px 12px">🔄 Update app</button> <span class="small">v7 · Nov 29</span>
+    <button class="btn ghost" id="updBtn" onclick="forceUpdate(this)" style="margin-top:8px;font-size:12px;padding:5px 12px">🔄 Update app</button> <span class="small">v8 · Nov 29</span>
   </div>
   <div class="progs" id="progs"></div>
   <div class="days" id="days"></div>
@@ -949,21 +950,27 @@ function planSets(L) {
   var wt = w[0].w && w[0].w !== 'work' ? ' · ' + w[0].w : '';
   return t + wt;
 }
+function liftGroups(L) {
+  var out = [], cn = 0, combo = CUR === 'combos' || CUR === 'extras';
+  for (var i = 0; i < L.length;) {
+    var j = i + 1;
+    while (j < L.length && ((L[i].ss && L[j].ss === L[i].ss) || /go straight to/i.test(L[j - 1].note || '') || (combo && L[j - 1].sets && L[j - 1].sets[0] && L[j - 1].sets[0].rest === 0))) j++;
+    var n = j - i, lab = '', tag = '';
+    if (n > 1) { cn++; tag = combo ? String(cn) : (L[i].ss && L[i].ss.length <= 2 ? L[i].ss : String(cn)); lab = combo ? 'Combo ' + cn : (n >= 4 ? 'Giant set' : n === 3 ? 'Tri-set' : 'Superset') + ' ' + tag; }
+    var rounds = n > 1 ? (L[i].sets || []).filter(function (x) { return !/^(ramp|warm)/i.test(x.l || ''); }).length : 0;
+    out.push({ s: i, e: j, lab: lab, tag: tag, rounds: rounds });
+    i = j;
+  }
+  return out;
+}
 function planFor(d) {
   var sec = [];
   if ((d.warmup || []).length) sec.push({ t: '🔥 Warm-up', groups: [{ items: d.warmup.map(function (m) { return [m.n, m.d || '', fmt(m.t)]; }) }] });
   var L = d.strength || [];
   if (L.length) {
-    var groups = [], cn = 0, combo = CUR === 'combos' || CUR === 'extras';
-    for (var i = 0; i < L.length;) {
-      var j = i + 1;
-      while (j < L.length && ((L[i].ss && L[j].ss === L[i].ss) || /go straight to/i.test(L[j - 1].note || '') || (combo && L[j - 1].sets && L[j - 1].sets[0] && L[j - 1].sets[0].rest === 0))) j++;
-      var g = L.slice(i, j), lab = '';
-      if (g.length > 1) { cn++; lab = combo ? 'Combo ' + cn : (g.length >= 4 ? 'Giant set' : g.length === 3 ? 'Tri-set' : 'Superset') + ' ' + (L[i].ss && L[i].ss.length <= 2 ? L[i].ss : cn); }
-      var rounds = g.length > 1 ? (g[0].sets || []).filter(function (x) { return !/^(ramp|warm)/i.test(x.l || ''); }).length : 0;
-      groups.push({ lab: lab, sub: rounds ? rounds + ' rounds, back-to-back' : '', items: g.map(function (x) { return [x.lift, '', planSets(x)]; }) });
-      i = j;
-    }
+    var groups = liftGroups(L).map(function (G) {
+      return { lab: G.lab, sub: G.rounds ? G.rounds + ' rounds, back-to-back' : '', items: L.slice(G.s, G.e).map(function (x) { return [x.lift, '', planSets(x)]; }) };
+    });
     sec.push({ t: CUR === 'combos' || CUR === 'extras' ? '🔗 Combos' : '🏋️ Strength', groups: groups });
   }
   if (wodItems(d.wod).length) sec.push({ t: PROG_META[CUR][2], groups: [{ lab: d.wod.name || '', sub: '', items: wodItems(d.wod).map(function (m) { return [m.n, m.d || '', m.r || '']; }) }] });
@@ -1098,15 +1105,13 @@ function renderStrength() {
   var lifts = DAYS[S.day].strength || [], flat = [];
   lifts.forEach(function (L) { L.sets = L.sets || []; });
   if (!lifts.some(function (L) { return L.sets.length; })) { el('view').innerHTML = '<div class="card"><h2>Strength</h2><div class="sub">No sets yet. Tap ✏️ Edit at the top to add some.</div></div>'; return; }
-  var idx = {}, li0 = 0;
-  while (li0 < lifts.length) {
-    var g = [li0];
-    if (lifts[li0].ss) while (g[g.length - 1] + 1 < lifts.length && lifts[g[g.length - 1] + 1].ss === lifts[li0].ss) g.push(g[g.length - 1] + 1);
-    var mx = Math.max.apply(null, g.map(function (x) { return lifts[x].sets.length; }));
+  var idx = {}, LG = liftGroups(lifts), gOf = {};
+  LG.forEach(function (G) {
+    var g = []; for (var x = G.s; x < G.e; x++) { g.push(x); gOf[x] = G; }
+    var li0 = G.s, mx = Math.max.apply(null, g.map(function (x) { return lifts[x].sets.length; }));
     if (g.length > 1) { for (var si = 0; si < mx; si++) g.forEach(function (x) { var s = lifts[x].sets[si]; if (s) { idx[x + '.' + si] = flat.length; flat.push({ li: x, si: si, s: s }); } }); }
     else lifts[li0].sets.forEach(function (s, si) { idx[li0 + '.' + si] = flat.length; flat.push({ li: li0, si: si, s: s }); });
-    li0 = g[g.length - 1] + 1;
-  }
+  });
   runner = { flat: flat, i: 0, rest: 0, resting: false };
   var h = '<div class="card"><h2>Strength</h2><div class="sub">Tap <b>Set done</b> after each set; the rest timer starts on its own.</div>' +
     '<div id="stFig" class="figbig"></div><div class="now" id="stNow"></div><div class="nowd" id="stNowD"></div>' +
@@ -1114,9 +1119,10 @@ function renderStrength() {
     '<div class="controls"><button class="btn" id="stDone">Set done</button><button class="btn ghost" id="stSkipRest">Skip rest</button></div></div>';
   var k = 0;
   lifts.forEach(function (L, li) {
-    var tag = '';
-    if (L.ss) { var pos = 1; for (var q = li - 1; q >= 0 && lifts[q].ss === L.ss; q--) pos++; tag = '<b class="sstag">' + esc(L.ss + pos) + '</b> '; }
-    h += '<div class="card' + (L.ss ? ' ssc' : '') + '">' + (L.ss && (li === 0 || lifts[li - 1].ss !== L.ss) ? '<div class="sshead">' + ssName(lifts, li) + ' ' + esc(L.ss) + ': do these back to back, then rest</div>' : '') + '<h2 class="lh">' + fig(L.lift, 'th') + '<span>' + tag + esc(L.lift) + '</span>' + swapBtn('strength.' + li) + '</h2><div class="cue"><b>Form:</b> ' + esc(L.cue) + '</div>' +
+    var G = gOf[li], grp = G.e - G.s > 1, tag = '';
+    if (grp && li === G.s) h += '<div class="ssg"><div class="ssgh"><span>🔗 ' + esc(G.lab) + '</span><small>' + (G.e - G.s) + ' moves' + (G.rounds ? ' · ' + G.rounds + ' rounds' : '') + ' · back-to-back, rest after the last move</small></div>';
+    if (grp) tag = '<b class="sstag">' + esc(/^\d+$/.test(G.tag) ? G.tag + 'abcdefgh'.charAt(li - G.s) : G.tag + (li - G.s + 1)) + '</b> ';
+    h += '<div class="card' + (grp ? ' ssc' : '') + '">' + '<h2 class="lh">' + fig(L.lift, 'th') + '<span>' + tag + esc(L.lift) + '</span>' + swapBtn('strength.' + li) + '</h2><div class="cue"><b>Form:</b> ' + esc(L.cue) + '</div>' +
       '<div style="margin:12px 0 4px;display:flex;align-items:center;gap:10px"><span class="mn">Working weight (lb)</span><input type="number" id="w' + li + '" placeholder="lbs" value="' + (S.log.weights[L.lift] || '') + '"></div>' +
       '<div class="small" style="margin-bottom:6px">' + esc(L.note) + '</div>';
     L.sets.forEach(function (s, si) {
@@ -1124,6 +1130,7 @@ function renderStrength() {
       h += '<div class="row" id="st' + k + '"><div class="l"><div class="num">' + (k + 1) + '</div><div><div class="mn">' + esc(s.l) + '</div><div class="md">' + (s.w === 'work' ? 'Working weight' : esc(s.w)) + (s.rest ? ' · rest ' + fmt(s.rest) : '') + '</div></div></div><div class="r">× ' + s.reps + '</div></div>';
     });
     h += '</div>';
+    if (grp && li === G.e - 1) h += '</div>';
   });
   el('view').innerHTML = h;
   lifts.forEach(function (L, li) {
