@@ -108,6 +108,18 @@
 .sstag{background:#14b8a6;color:#04201d;border-radius:6px;padding:1px 6px;font-size:.8em;margin-right:4px}.sshead{font-size:13px;font-weight:700;color:#14b8a6;margin-bottom:8px;text-transform:uppercase;letter-spacing:.04em}.ssc{border-left:3px solid #14b8a6}
 .progs{display:flex;gap:6px;margin-bottom:10px;background:#1a1a2e;padding:5px;border-radius:12px}.prog{flex:1;padding:10px 4px;border:none;border-radius:9px;background:transparent;color:#cfd3dc;font-weight:800;font-size:14px;cursor:pointer}.prog.active{background:#ffd700;color:#1a1a2e}.prog small{display:block;font-weight:500;font-size:10px;opacity:.75}
 .ivl{display:inline-block;padding:3px 10px;border-radius:20px;font-weight:800;font-size:13px;margin-bottom:4px}.ivl.work{background:#16a34a;color:#fff}.ivl.rest{background:#64748b;color:#fff}
+  .gear details { background: #fff; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,.1); margin-bottom: 12px; }
+  .gear summary { list-style: none; cursor: pointer; padding: 12px 14px; }
+  .gear summary::-webkit-details-marker { display: none; }
+  .gear .gt { display: block; font-weight: 800; font-size: 14px; margin-bottom: 8px; }
+  .gear .gchips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .gchip { background: #f0f2f5; border-radius: 999px; padding: 5px 10px; font-size: 12.5px; font-weight: 600; color: #1a1a2e; }
+  .gchip b { color: #b8860b; font-weight: 800; }
+  .gear .gmore { display: block; font-size: 11px; color: #999; margin-top: 8px; }
+  .gear details[open] .gmore { display: none; }
+  .gear .glist { padding: 0 14px 12px; }
+  .gear .grow { display: flex; flex-direction: column; padding: 7px 0; border-top: 1px solid #eee; font-size: 13px; }
+  .gear .grow span { color: #777; font-size: 12px; margin-top: 2px; }
 </style>
 <style>
   /* home-screen (standalone) spacing: keep the last card clear of the home indicator */
@@ -127,6 +139,7 @@
     <div class="timer" id="sessClock">00:00</div>
     <button class="btn" id="sessBtn">Start</button>
   </div>
+  <div class="gear" id="gear"></div>
   <div class="tabs" id="tabs"></div>
   <div id="view"></div>
 </div>
@@ -822,6 +835,88 @@ el('sessBtn').onclick = function () {
 function stopLoop() { if (loop) clearInterval(loop); loop = null; }
 function startSession() { if (!S.sessOn) { S.sessOn = true; el('sessBtn').textContent = 'Pause'; } }
 
+// ---------- EQUIPMENT FOR TODAY ----------
+var GEAR = [
+  ['trap', '⬡', 'Trap bar', /trap bar|hex bar/i],
+  ['bar', '🏋️', 'Barbell', /barbell|\bbar \+|empty bar|landmine|\b(back|front|overhead) squat|bench press|zercher|jefferson|good morning|hip thrust|power clean|hang clean|snatch|clean (and|&) jerk|\bjerk\b|pendlay|meadows/i, /\b(DBs?|KBs?|dumbbells?|kettlebells?|sandbag|trap bar|cable|band|z-bar)\b/i],
+  ['land', '📐', 'Landmine', /landmine|t-bar/i],
+  ['ez', '〽️', 'EZ curl bar', /\bz-bar|\bez[- ]?bar/i],
+  ['plates', '⚪', 'Plates', /\bplates?\b|\b\d+s\b|bar \+/i, /\b(DBs?|KBs?|dumbbells?|kettlebells?|sandbag|renegade|z-bar)\b/i],
+  ['db', '💪', 'Dumbbells', /\bDBs?\b|dumbbells?|renegade|\bdevil press|zottman/i],
+  ['kb', '🔔', 'Kettlebell', /\bKBs?\b|kettlebells?|goblet|\bswings?\b|turkish get-?up/i, /leg swing/i],
+  ['sand', '🎒', 'Sandbag', /sandbag/i],
+  ['bench', '🛋️', 'Bench', /bench(?! press)|bench press|incline|decline|step-?ups?|bulgarian|split squat.*(rear|bench)|hip thrust|chest press|\bfly\b|flys?\b|pullover|preacher|reverse fly|arnold press/i, /floor|cable|knees|standing|push-?up/i],
+  ['pull', '🔝', 'Pull-up bar', /pull-?ups?|chin-?ups?|hanging|toes[- ]to[- ]bar|dead hang|knee raise|leg raise.*hang/i],
+  ['rings', '⭕', 'Rings / straps', /\brings?\b|\bTRX\b|ring row|ring dip/i],
+  ['dip', '⏸️', 'Dip bars', /\bdips?\b/i, /bench dip|hip dip|jerk/i],
+  ['cable', '〰️', 'Cable / pulley', /\bcable|pushdown|face pull|pulldown|\bpulley/i],
+  ['band', '🎗️', 'Band', /\bbands?\b|banded|band pull|pull-apart/i],
+  ['rope', '🪢', 'Jump rope', /jump rope|double unders?|single unders?|\brope skips?/i],
+  ['box', '📦', 'Box', /\bbox\b|box jump|step-?ups?/i],
+  ['wall', '🧱', 'Wall', /\bwall\b|wall sit|wall ball/i],
+  ['mat', '🟩', 'Mat', /.*/]
+];
+function gearItems(d) {
+  var out = [];
+  function add(name, txt, extra) { out.push({ n: name, t: txt, x: extra || '' }); }
+  (d.strength || []).forEach(function (L) {
+    var w = (L.sets || []).map(function (s) { return s.w; }).filter(function (x) { return x && x !== 'work'; }).join(' ');
+    add(L.lift, L.lift + ' | ' + w, (L.cue || '') + ' ' + (L.note || ''));
+  });
+  if (d.wod) {
+    (d.wod.items || []).forEach(function (m) { add(m.n, m.n + ' | ' + (m.d || '')); });
+  }
+  (d.warmup || []).concat(d.cooldown || []).forEach(function (m) { add(m.n.replace(/^Round \d+: /i, ''), m.n + ' | ' + (m.d || '')); });
+  return out;
+}
+function gearWeights(txt) {
+  var m = txt.match(/\d+(?:\s*[–-]\s*\d+)?\s*lb/gi) || [];
+  return m.map(function (x) { return x.replace(/\s+/g, ' ').replace(/ ?lb/i, ' lb'); });
+}
+function gearFor(d) {
+  var found = {};
+  gearItems(d).forEach(function (it) {
+    GEAR.forEach(function (g) {
+      if (g[0] === 'mat') return;
+      if (!g[3].test(it.t)) return;
+      if (g[4] && g[4].test(it.n) && !/barbell/i.test(it.n)) return;
+      var f = found[g[0]] || (found[g[0]] = { g: g, ex: [], w: [] });
+      if (!f.ex.some(function (e) { return e.toLowerCase() === it.n.toLowerCase(); })) f.ex.push(it.n);
+      gearWeights(it.t).forEach(function (w) { if (f.w.indexOf(w) < 0 && ['db', 'kb', 'sand'].indexOf(g[0]) >= 0 && new RegExp(g[3].source, 'i').test(it.n + ' ' + it.t)) f.w.push(w); });
+    });
+  });
+  gearItems(d).forEach(function (it) {
+    if (!it.x || /push-?up|plank|burpee|sit-?up|crunch|bridge/i.test(it.n)) return;
+    var hit = GEAR.some(function (g) { return g[0] !== 'mat' && g[0] !== 'wall' && found[g[0]] && found[g[0]].ex.indexOf(it.n) >= 0; });
+    if (hit) return;
+    var m = it.x.match(/\b(DBs?|dumbbells?|KBs?|kettlebells?|sandbag|barbell|cable|bands?)\b/i); if (!m) return;
+    var k = /^(db|dumb)/i.test(m[1]) ? 'db' : /^(kb|kettle)/i.test(m[1]) ? 'kb' : /^sand/i.test(m[1]) ? 'sand' : /^bar/i.test(m[1]) ? 'bar' : /^cab/i.test(m[1]) ? 'cable' : 'band';
+    var g = GEAR.filter(function (q) { return q[0] === k; })[0];
+    var f = found[k] || (found[k] = { g: g, ex: [], w: [] });
+    if (f.ex.indexOf(it.n) < 0) f.ex.push(it.n);
+  });
+  var list = GEAR.filter(function (g) { return found[g[0]]; }).map(function (g) { return found[g[0]]; });
+  list.push({ g: GEAR[GEAR.length - 1], ex: ['Warm-up and stretches'], w: [] });
+  return list;
+}
+function gearRange(w) {
+  var n = []; w.forEach(function (x) { (x.match(/\d+/g) || []).forEach(function (v) { n.push(+v); }); });
+  if (!n.length) return ''; var a = Math.min.apply(null, n), b = Math.max.apply(null, n);
+  return (a === b ? a : a + '–' + b) + ' lb';
+}
+function renderGear() {
+  var box = el('gear'); if (!box || !DAYS[S.day]) return;
+  var list = gearFor(DAYS[S.day]);
+  var chips = list.map(function (f) {
+    return '<span class="gchip">' + f.g[1] + ' ' + esc(f.g[2]) + (f.w.length ? ' <b>' + esc(gearRange(f.w)) + '</b>' : '') + '</span>';
+  }).join('');
+  var rows = list.map(function (f) {
+    return '<div class="grow"><b>' + f.g[1] + ' ' + esc(f.g[2]) + '</b><span>' + esc(f.ex.join(' · ')) + '</span></div>';
+  }).join('');
+  box.innerHTML = '<details' + (S.gearOpen ? ' open' : '') + '><summary><span class="gt">🧰 Equipment for today</span><span class="gchips">' + chips + '</span><span class="gmore">Tap to see which moves use each</span></summary><div class="glist">' + rows + '</div></details>';
+  box.querySelector('details').ontoggle = function () { S.gearOpen = this.open; };
+}
+
 // ---------- DAY + TABS ----------
 function renderDays() {
   var h = '';
@@ -861,7 +956,7 @@ function renderTabs() {
   });
 }
 function selectTab(t) {
-  stopLoop(); S.tab = t; renderTabs();
+  stopLoop(); S.tab = t; renderTabs(); renderGear();
   if (EDIT) { renderEdit(); return; }
   if (t === 'warmup') renderTimedList('warmup', 'Warm-up', 'Each move runs on its own timer and moves on automatically.');
   else if (t === 'cooldown') renderTimedList('cooldown', 'Cool-down', 'Hold each stretch. Breathe slowly.');
