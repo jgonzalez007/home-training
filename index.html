@@ -105,6 +105,9 @@
   .pkl { overflow-y: auto; flex: 1; min-height: 120px; }
   .pki { display: flex; align-items: center; gap: 10px; padding: 8px 4px; border-bottom: 1px solid #f0f0f0; cursor: pointer; }
   .pki:hover { background: #fff8d6; }
+.stwrap{display:flex;gap:10px;align-items:flex-start}.stl{flex:1 1 52%;min-width:0}.str{flex:1 1 48%;min-width:0;background:#ecfdfb;border:1px solid #bfeee8;border-radius:12px;padding:8px}.stwrap .fig.lg{width:130px;height:150px}.stwrap .big{font-size:46px}.stwrap .now{font-size:15px}.stwrap .controls .btn{padding:10px 12px;font-size:14px}
+.sdh{font-weight:800;color:#0f766e;font-size:13px;text-transform:uppercase;letter-spacing:.03em}.sdr{font-weight:800;font-size:16px;margin:2px 0 6px}.sdi{display:flex;gap:6px;align-items:flex-start;padding:6px;border-radius:8px;margin-bottom:3px;background:#fff}.sdi.cur{background:#fff3b0;box-shadow:inset 3px 0 0 #1a1a2e}.sdi.fin{opacity:.45}.sdi.fin .sdn:after{content:' ✓';color:#16a34a}.sdn{font-weight:700;font-size:13px;line-height:1.2}.sdd{font-size:12px;color:#555}.sdf{font-size:12px;color:#3f7f78;font-weight:600;margin-top:4px}
+.mc{padding:12px 14px}.mc .cue{font-size:13px;padding:6px 10px}.mcs{display:block;font-size:12px;font-weight:600;color:#555;margin-top:2px}.mcrow{display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap}.mcrow input{width:84px}.rchips{display:flex;gap:5px}.rchip{min-width:30px;padding:4px 7px;border-radius:14px;background:#f0f2f5;font-size:12px;font-weight:800;text-align:center}.rchip.cur{background:#1a1a2e;color:#fff}.rchip.fin{background:#27ae60;color:#fff}
 .rnd{background:#fff;border-radius:12px;padding:8px 12px 4px;margin-bottom:8px;box-shadow:0 1px 2px rgba(0,0,0,.08)}.rndh{display:flex;justify-content:space-between;align-items:baseline;font-weight:800;color:#0f766e;font-size:14px;padding-bottom:4px;border-bottom:1px solid #d5f3ef}.rndh small{font-weight:600;color:#3f7f78;font-size:12px}
 .ssg{border:2px solid #14b8a6;background:#ecfdfb;border-radius:14px;padding:10px 8px 2px;margin-bottom:14px}.ssgh{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;padding:0 6px 8px;color:#0f766e;font-weight:800;font-size:15px;text-transform:uppercase;letter-spacing:.03em}.ssgh small{font-size:12px;font-weight:600;text-transform:none;letter-spacing:0;color:#3f7f78}.ssg .card{margin-bottom:8px;box-shadow:0 1px 2px rgba(0,0,0,.08)}.ssg .ssc{border-left:3px solid #14b8a6}
 .sstag{background:#14b8a6;color:#04201d;border-radius:6px;padding:1px 6px;font-size:.8em;margin-right:4px}.sshead{font-size:13px;font-weight:700;color:#14b8a6;margin-bottom:8px;text-transform:uppercase;letter-spacing:.04em}.ssc{border-left:3px solid #14b8a6}
@@ -145,7 +148,7 @@
   <div class="header">
     <h1>Home Training <button class="btn ghost" id="editBtn" style="vertical-align:middle;font-size:13px;padding:6px 12px">✏️ Edit</button></h1>
     <p>Pick a program, a day, then a section. Timers beep at 3‑2‑1 (turn your volume on).</p>
-    <button class="btn ghost" id="updBtn" onclick="forceUpdate(this)" style="margin-top:8px;font-size:12px;padding:5px 12px">🔄 Update app</button> <span class="small">v9 · Nov 29</span>
+    <button class="btn ghost" id="updBtn" onclick="forceUpdate(this)" style="margin-top:8px;font-size:12px;padding:5px 12px">🔄 Update app</button> <span class="small">v10 · Nov 29</span>
   </div>
   <div class="progs" id="progs"></div>
   <div class="days" id="days"></div>
@@ -1113,16 +1116,26 @@ function renderStrength() {
     if (g.length > 1) { for (var si = 0; si < mx; si++) g.forEach(function (x) { var s = lifts[x].sets[si]; if (s) { idx[x + '.' + si] = flat.length; flat.push({ li: x, si: si, s: s }); } }); }
     else lifts[li0].sets.forEach(function (s, si) { idx[li0 + '.' + si] = flat.length; flat.push({ li: li0, si: si, s: s }); });
   });
-  runner = { flat: flat, i: 0, rest: 0, resting: false };
-  var h = '<div class="card"><h2>Strength</h2><div class="sub">Tap <b>Set done</b> after each set; the rest timer starts on its own.</div>' +
+  runner = { flat: flat, i: 0, rest: 0, resting: false, gOf: gOf };
+  var h = '<div class="card stcard"><div class="sub">Tap <b>Set done</b> after each set; the rest timer starts on its own.</div><div class="stwrap"><div class="stl">' +
     '<div id="stFig" class="figbig"></div><div class="now" id="stNow"></div><div class="nowd" id="stNowD"></div>' +
     '<div class="big" id="stBig">GO</div><div class="bar"><div id="stBar"></div></div>' +
-    '<div class="controls"><button class="btn" id="stDone">Set done</button><button class="btn ghost" id="stSkipRest">Skip rest</button></div></div>';
+    '<div class="controls"><button class="btn" id="stDone">Set done</button><button class="btn ghost" id="stSkipRest">Skip rest</button></div></div><div class="str" id="stSide"></div></div></div>';
   var k = 0;
   lifts.forEach(function (L, li) {
     var G = gOf[li], grp = G.e - G.s > 1, tag = '';
-    if (grp && li === G.s) h += '<div class="ssg"><div class="ssgh"><span>🔗 ' + esc(G.lab) + '</span><small>' + (G.e - G.s) + ' moves' + (G.rounds ? ' · ' + G.rounds + ' rounds' : '') + ' · back-to-back, rest after the last move</small></div>';
+    if (grp && li === G.s) { var gr = 0; for (var xr = G.s; xr < G.e; xr++) (lifts[xr].sets || []).forEach(function (z) { if (z.rest > gr) gr = z.rest; }); h += '<div class="ssg"><div class="ssgh"><span>🔗 ' + esc(G.lab) + '</span><small>' + (G.rounds ? G.rounds + ' rounds · ' : '') + 'back-to-back' + (gr ? ' · rest ' + fmt(gr) + ' after each round' : '') + '</small></div>'; }
     if (grp) tag = '<b class="sstag">' + esc(/^\d+$/.test(G.tag) ? G.tag + 'abcdefgh'.charAt(li - G.s) : G.tag + (li - G.s + 1)) + '</b> ';
+    if (grp) {
+      var ws = L.sets.filter(function (z) { return !/^(ramp|warm)/i.test(z.l || ''); }), rp = ws.map(function (z) { return z.reps; });
+      var rps = rp.length && rp.every(function (z) { return z === rp[0]; }) ? rp[0] + ' reps' : rp.join('/') + ' reps', w0 = ws[0] ? (ws[0].w === 'work' ? '' : ws[0].w) : '';
+      h += '<div class="card ssc mc"><h2 class="lh">' + fig(L.lift, 'th') + '<span>' + tag + esc(L.lift) + '<small class="mcs">' + esc(rps + (w0 ? ' · ' + w0 : '')) + '</small></span>' + swapBtn('strength.' + li) + '</h2><div class="cue"><b>Form:</b> ' + esc(L.cue) + '</div>' +
+        '<div class="mcrow"><input type="number" id="w' + li + '" placeholder="lb used" value="' + (S.log.weights[L.lift] || '') + '"><div class="rchips">';
+      L.sets.forEach(function (z, si) { k = idx[li + '.' + si]; h += '<span class="rchip" data-b="rchip" id="st' + k + '">' + (/^(ramp|warm)/i.test(z.l || '') ? 'W' : 'R' + (si + 1 - (L.sets.length - ws.length))) + '</span>'; });
+      h += '</div></div></div>';
+      if (li === G.e - 1) h += '</div>';
+      return;
+    }
     h += '<div class="card' + (grp ? ' ssc' : '') + '">' + '<h2 class="lh">' + fig(L.lift, 'th') + '<span>' + tag + esc(L.lift) + '</span>' + swapBtn('strength.' + li) + '</h2><div class="cue"><b>Form:</b> ' + esc(L.cue) + '</div>' +
       '<div style="margin:12px 0 4px;display:flex;align-items:center;gap:10px"><span class="mn">Working weight (lb)</span><input type="number" id="w' + li + '" placeholder="lbs" value="' + (S.log.weights[L.lift] || '') + '"></div>' +
       '<div class="small" style="margin-bottom:6px">' + esc(L.note) + '</div>';
@@ -1131,23 +1144,6 @@ function renderStrength() {
       h += '<div class="row" id="st' + k + '"><div class="l"><div class="num">' + (k + 1) + '</div><div><div class="mn">' + esc(s.l) + '</div><div class="md">' + (s.w === 'work' ? 'Working weight' : esc(s.w)) + (s.rest ? ' · rest ' + fmt(s.rest) : '') + '</div></div></div><div class="r">× ' + s.reps + '</div></div>';
     });
     h += '</div>';
-    if (grp && li === G.e - 1) {
-      var mxs = 0, wu = 0; for (var x = G.s; x < G.e; x++) mxs = Math.max(mxs, lifts[x].sets.length);
-      for (var si = 0; si < mxs; si++) {
-        var lb = '', rr = '';
-        for (var x2 = G.s; x2 < G.e; x2++) { var s2 = lifts[x2].sets[si]; if (s2) { if (!lb) lb = s2.l || ''; if (s2.rest) rr = s2.rest; } }
-        var isW = /^(ramp|warm)/i.test(lb); if (isW) wu++;
-        h += '<div class="rnd"><div class="rndh"><span>' + (isW ? esc(lb) : 'Round ' + (si + 1 - wu)) + '</span><small>' + (rr ? 'then rest ' + fmt(rr) : 'no rest') + '</small></div>';
-        for (var x3 = G.s; x3 < G.e; x3++) {
-          var L3 = lifts[x3], s3 = L3.sets[si]; if (!s3) continue;
-          var t3 = /^\d+$/.test(G.tag) ? G.tag + 'abcdefgh'.charAt(x3 - G.s) : G.tag + (x3 - G.s + 1);
-          k = idx[x3 + '.' + si];
-          h += '<div class="row" id="st' + k + '"><div class="l"><div class="num">' + (k + 1) + '</div><div><div class="mn"><b class="sstag">' + esc(t3) + '</b> ' + esc(L3.lift) + '</div><div class="md">' + (s3.w === 'work' ? 'Working weight' : esc(s3.w)) + '</div></div></div><div class="r">× ' + s3.reps + '</div></div>';
-        }
-        h += '</div>';
-      }
-      h += '</div>';
-    }
   });
   el('view').innerHTML = h;
   lifts.forEach(function (L, li) {
@@ -1169,9 +1165,35 @@ function tickST() {
   if (r.rest <= 0) { r.resting = false; stopLoop(); goBeep(); }
   paintST();
 }
+function paintSide() {
+  var r = runner, lifts = DAYS[S.day].strength, sd = el('stSide'); if (!sd) return;
+  if (r.i >= r.flat.length) { sd.innerHTML = '<div class="sdh">All done ✓</div>'; return; }
+  var nx = r.flat[r.i], G = r.gOf[nx.li], h = '';
+  if (G.e - G.s > 1) {
+    var ws = lifts[G.s].sets.filter(function (z) { return !/^(ramp|warm)/i.test(z.l || ''); }).length, wu = lifts[G.s].sets.length - ws;
+    var rn = nx.si - wu + 1, gr = 0;
+    h += '<div class="sdh">' + esc(G.lab) + '</div><div class="sdr">' + (rn > 0 ? 'Round ' + rn + ' of ' + ws : esc(nx.s.l)) + '</div>';
+    for (var x = G.s; x < G.e; x++) {
+      var z = lifts[x].sets[nx.si]; if (!z) continue; if (z.rest > gr) gr = z.rest;
+      var st = x < nx.li ? ' fin' : x === nx.li ? ' cur' : '', t = /^\d+$/.test(G.tag) ? G.tag + 'abcdefgh'.charAt(x - G.s) : G.tag + (x - G.s + 1);
+      var wt = z.w === 'work' ? (S.log.weights[lifts[x].lift] ? S.log.weights[lifts[x].lift] + ' lb' : '') : z.w;
+      h += '<div class="sdi' + st + '"><b class="sstag">' + esc(t) + '</b><div><div class="sdn">' + esc(lifts[x].lift) + '</div><div class="sdd">× ' + esc(z.reps) + (wt ? ' · ' + esc(wt) : '') + '</div></div></div>';
+    }
+    h += '<div class="sdf">' + (gr ? 'Then rest ' + fmt(gr) : 'No rest, go to the next') + '</div>';
+  } else {
+    var L = lifts[nx.li];
+    h += '<div class="sdh">' + esc(L.lift) + '</div>';
+    L.sets.forEach(function (z, si) {
+      var st = si < nx.si ? ' fin' : si === nx.si ? ' cur' : '';
+      h += '<div class="sdi' + st + '"><div><div class="sdn">' + esc(z.l) + '</div><div class="sdd">× ' + esc(z.reps) + ' · ' + esc(z.w === 'work' ? 'working wt' : z.w) + '</div></div></div>';
+    });
+  }
+  sd.innerHTML = h;
+}
 function paintST() {
   var r = runner, lifts = DAYS[S.day].strength;
-  for (var k = 0; k < r.flat.length; k++) el('st' + k).className = 'row' + (k < r.i ? ' fin' : (k === r.i ? ' cur' : ''));
+  for (var k = 0; k < r.flat.length; k++) { var ek = el('st' + k); if (ek) ek.className = (ek.getAttribute('data-b') || 'row') + (k < r.i ? ' fin' : (k === r.i ? ' cur' : '')); }
+  paintSide();
   if (r.i >= r.flat.length) {
     el('stFig').innerHTML = ''; el('stFig').removeAttribute('data-k'); el('stNow').textContent = 'Strength done ✓'; el('stNowD').textContent = 'Log your weight above if you haven\'t.';
     el('stBig').textContent = '✓'; el('stBig').className = 'big'; el('stBar').style.width = '100%';
