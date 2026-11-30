@@ -137,6 +137,69 @@
   .pit .pn small { display: block; font-weight: 400; color: #888; font-size: 11.5px; }
   .pit .pn { min-width: 0; flex: 1 1 55%; }
   .pit .pr { font-weight: 700; color: #1a1a2e; font-size: 12px; text-align: right; flex: 0 1 45%; max-width: 45%; }
+
+  /* responsive + iPad */
+  body { padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+  .container { max-width: 1400px; }
+  .days { overflow-x: auto; }
+  .day { min-width: 64px; }
+  @media (min-width: 700px) {
+    .ssg { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 8px; }
+    .ssg .ssgh { grid-column: 1 / -1; }
+    .ssg .card { margin-bottom: 0; }
+    .stwrap .fig.lg { width: 170px; height: 196px; }
+    .stwrap .big { font-size: 64px; }
+  }
+  @media (min-width: 1000px) {
+    .container { padding: 18px 24px; }
+    .layout { display: grid; grid-template-columns: minmax(300px, 360px) 1fr; gap: 18px; align-items: start; }
+    .side { position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow-y: auto; }
+    .str { flex-basis: 40%; }
+  }
+  /* calendar */
+  .calbar:empty { display: none; }
+  .calbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: #fff; border: 2px solid #ffd700; border-radius: 12px; padding: 8px 12px; margin-bottom: 12px; font-size: 13px; font-weight: 600; }
+  .calbar .btn { padding: 6px 12px; font-size: 13px; }
+  .csheet { position: fixed; inset: 0; background: rgba(10,12,25,.55); display: none; z-index: 60; justify-content: center; align-items: flex-end; }
+  .csheet.on { display: flex; }
+  .cbox { background: #f0f2f5; width: 100%; max-width: 980px; max-height: 94vh; overflow-y: auto; border-radius: 18px 18px 0 0; padding: 14px 14px calc(18px + env(safe-area-inset-bottom)); }
+  @media (min-width: 700px) { .csheet { align-items: center; } .cbox { border-radius: 18px; } }
+  .ch { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+  .ch h2 { font-size: 19px; }
+  .cseg { display: flex; background: #dfe3ea; border-radius: 10px; padding: 3px; gap: 3px; margin-bottom: 10px; }
+  .cseg button { flex: 1; border: none; background: transparent; padding: 8px; border-radius: 8px; font-weight: 800; font-size: 13px; color: #444; cursor: pointer; }
+  .cseg button.on { background: #1a1a2e; color: #fff; }
+  .cnav { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; font-weight: 800; }
+  .cnav button { border: none; background: #fff; border-radius: 8px; padding: 6px 12px; font-size: 16px; font-weight: 800; cursor: pointer; }
+  .wrow { background: #fff; border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; }
+  .wrow.today { box-shadow: inset 4px 0 0 #ffd700; }
+  .wtop { display: flex; align-items: center; gap: 10px; }
+  .wdate { width: 46px; text-align: center; flex-shrink: 0; }
+  .wdate b { display: block; font-size: 20px; line-height: 1; }
+  .wdate small { font-size: 11px; color: #777; font-weight: 700; text-transform: uppercase; }
+  .wmid { flex: 1; min-width: 0; }
+  .wplan { font-weight: 700; font-size: 14px; }
+  .wplan.none { color: #999; font-weight: 600; }
+  .wlog { font-size: 12px; color: #16794a; font-weight: 700; margin-top: 2px; }
+  .wbtns { display: flex; gap: 6px; flex-shrink: 0; }
+  .wbtns .btn { padding: 6px 10px; font-size: 12px; }
+  .cpick { margin-top: 8px; border-top: 1px solid #eee; padding-top: 8px; }
+  .cpick .chips { flex-wrap: wrap; overflow: visible; }
+  .cdays { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 6px; margin-top: 8px; }
+  .cdays button { border: 1px solid #ddd; background: #fafafa; border-radius: 8px; padding: 7px 8px; text-align: left; font-size: 12px; font-weight: 700; cursor: pointer; }
+  .cdays button.on { background: #ffd700; border-color: #e6c200; }
+  .cdays button small { display: block; font-weight: 500; color: #666; }
+  .mgrid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-bottom: 10px; }
+  .mgrid .mh { text-align: center; font-size: 11px; font-weight: 800; color: #777; padding: 2px 0; }
+  .mcell { background: #fff; border-radius: 8px; min-height: 58px; padding: 4px; font-size: 11px; cursor: pointer; border: 2px solid transparent; overflow: hidden; }
+  .mcell.out { opacity: .35; }
+  .mcell.today { border-color: #ffd700; }
+  .mcell.sel { border-color: #1a1a2e; }
+  .mcell .mn2 { font-weight: 800; font-size: 12px; }
+  .mcell .mp { display: block; border: 1px dashed #999; border-radius: 5px; padding: 0 3px; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mcell .md2 { display: block; background: #27ae60; color: #fff; border-radius: 5px; padding: 0 3px; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  @media (min-width: 700px) { .mcell { min-height: 84px; font-size: 12px; } }
+  .clegend { font-size: 12px; color: #666; margin: 4px 0 10px; }
 </style>
 <style>
   /* home-screen (standalone) spacing: keep the last card clear of the home indicator */
@@ -146,9 +209,9 @@
 <body>
 <div class="container">
   <div class="header">
-    <h1>Home Training <button class="btn ghost" id="editBtn" style="vertical-align:middle;font-size:13px;padding:6px 12px">✏️ Edit</button></h1>
+    <h1>Home Training <button class="btn ghost" id="editBtn" style="vertical-align:middle;font-size:13px;padding:6px 12px">✏️ Edit</button> <button class="btn ghost" id="calBtn" onclick="openCal()" style="vertical-align:middle;font-size:13px;padding:6px 12px">📅 Calendar</button></h1>
     <p>Pick a program, a day, then a section. Timers beep at 3‑2‑1 (turn your volume on).</p>
-    <button class="btn ghost" id="updBtn" onclick="forceUpdate(this)" style="margin-top:8px;font-size:12px;padding:5px 12px">🔄 Update app</button> <span class="small">v10 · Nov 29</span>
+    <button class="btn ghost" id="updBtn" onclick="forceUpdate(this)" style="margin-top:8px;font-size:12px;padding:5px 12px">🔄 Update app</button> <span class="small">v11 · Nov 29</span>
   </div>
   <div class="progs" id="progs"></div>
   <div class="days" id="days"></div>
@@ -157,11 +220,13 @@
     <div class="timer" id="sessClock">00:00</div>
     <button class="btn" id="sessBtn">Start</button>
   </div>
-  <div class="gear" id="gear"></div>
-  <div class="gear" id="plan"></div>
-  <div class="tabs" id="tabs"></div>
-  <div id="view"></div>
+  <div class="calbar" id="calBar"></div>
+  <div class="layout">
+    <div class="side"><div class="gear" id="gear"></div><div class="gear" id="plan"></div></div>
+    <div class="main"><div class="tabs" id="tabs"></div><div id="view"></div></div>
+  </div>
 </div>
+<div class="csheet" id="calSheet" onclick="if(event.target===this)closeCal()"><div class="cbox" id="calBox"></div></div>
 
 <script>
 // ---------- DATA ----------
@@ -843,16 +908,17 @@ var runner = null;     // per-section state
 function freshDayState() { S.sess = 0; S.sessOn = false; S.done = {}; S.log = { weights: {}, wod: null, notes: '' }; }
 
 setInterval(function () {
-  if (S.sessOn) { S.sess++; el('sessClock').textContent = fmt(S.sess); }
+  if (S.sessOn) { S.sess++; el('sessClock').textContent = fmt(S.sess); if (S.sess % 60 === 0) calLog(); }
 }, 1000);
 el('sessBtn').onclick = function () {
   beep(880, 0.05);
   S.sessOn = !S.sessOn;
   this.textContent = S.sessOn ? 'Pause' : (S.sess ? 'Resume' : 'Start');
+  if (S.sessOn) calLog();
 };
 
 function stopLoop() { if (loop) clearInterval(loop); loop = null; }
-function startSession() { if (!S.sessOn) { S.sessOn = true; el('sessBtn').textContent = 'Pause'; } }
+function startSession() { if (!S.sessOn) { S.sessOn = true; el('sessBtn').textContent = 'Pause'; calLog(); } }
 
 // ---------- EQUIPMENT FOR TODAY ----------
 var GEAR = [
@@ -1014,7 +1080,7 @@ function selectDay(k) {
     stopLoop(); S.day = k; freshDayState(); if (PROGS && PROGS[CUR]) PROGS[CUR].last = k;
   el('sessClock').textContent = '00:00'; el('sessBtn').textContent = 'Start';
   el('dayName').textContent = DAYS[k].title; el('dayFocus').textContent = DAYS[k].focus;
-  renderDays(); selectTab('warmup');
+  renderDays(); selectTab('warmup'); renderCalBar();
 }
 function tabList() {
   var d = DAYS[S.day], t = [['warmup', '🔥 Warm-up']];
@@ -1042,7 +1108,7 @@ function selectTab(t) {
   else if (t === 'wod') renderWod();
   else renderSummary();
 }
-function markDone(t) { S.done[t] = true; renderTabs(); }
+function markDone(t) { S.done[t] = true; renderTabs(); calLog(); }
 function nextTab() {
   var l = tabList().map(function (x) { return x[0]; }), i = l.indexOf(S.tab);
   if (i < l.length - 1) selectTab(l[i + 1]);
@@ -2335,6 +2401,106 @@ function toggleEdit() {
   selectTab(ok.indexOf(S.tab) >= 0 ? S.tab : 'warmup');
 }
 
+
+// ---------- CALENDAR + WEEK PLAN ----------
+var CAL = {}, CS = { view: 'week', ref: new Date(), sel: null, pick: null, pickP: null };
+function ymd(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+function pdate(k) { var a = k.split('-'); return new Date(+a[0], a[1] - 1, +a[2]); }
+function addDays(d, n) { var x = new Date(d); x.setDate(x.getDate() + n); return x; }
+function monday(d) { var x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); return addDays(x, -((x.getDay() + 6) % 7)); }
+var WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], MO = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+function saveCal() { var j = JSON.stringify(CAL); try { localStorage.setItem('hcf_cal', j); } catch (e) {} try { if (hasState()) mausbot.state.set('cal', j); } catch (e) {} }
+function loadCal(v) { try { if (v) CAL = typeof v === 'string' ? JSON.parse(v) : v; } catch (e) {} }
+function wName(p, d) { var D = PROGS[p] && PROGS[p].days[d]; return D ? (D.title || D.short) : d; }
+function pEmo(p) { return (PROG_META[p] || ['🏋️'])[0].split(' ')[0]; }
+function pLabel(p) { return (PROG_META[p] || [p])[0].replace(/^\S+\s/, ''); }
+function calLog() {
+  if (EDIT || !S.day) return;
+  var k = ymd(new Date()), c = CAL[k] || (CAL[k] = {}); c.log = c.log || [];
+  var e = null; c.log.forEach(function (x) { if (x.p === CUR && x.d === S.day) e = x; });
+  if (!e) { var n = new Date(); e = { p: CUR, d: S.day, at: ('0' + n.getHours()).slice(-2) + ':' + ('0' + n.getMinutes()).slice(-2), done: [], mins: 0 }; c.log.push(e); }
+  Object.keys(S.done).forEach(function (t) { if (e.done.indexOf(t) < 0) e.done.push(t); });
+  e.mins = Math.max(e.mins || 0, Math.round(S.sess / 60));
+  saveCal(); renderCalBar();
+}
+function logText(e) {
+  var sec = { warmup: 'warm-up', strength: 'strength', wod: 'WOD', cooldown: 'cool-down' };
+  var dn = e.done.filter(function (t) { return sec[t]; }).map(function (t) { return sec[t]; });
+  return '✓ ' + pEmo(e.p) + ' ' + wName(e.p, e.d) + (dn.length ? ' · ' + dn.join(', ') : ' · started') + (e.mins ? ' · ' + e.mins + ' min' : '') + ' · ' + e.at;
+}
+function renderCalBar() {
+  var b = el('calBar'); if (!b) return;
+  var c = CAL[ymd(new Date())], pl = c && c.plan, h = '';
+  if (pl && pl.rest) h = '<span>📅 Today is planned as a 😴 rest day</span>';
+  else if (pl && PROGS[pl.p] && PROGS[pl.p].days[pl.d]) {
+    var here = pl.p === CUR && pl.d === S.day;
+    h = '<span>📅 Planned today: ' + pEmo(pl.p) + ' ' + esc(wName(pl.p, pl.d)) + (here ? ' ✓ open now' : '') + '</span>' + (here ? '' : '<button class="btn" onclick="openPlanned(\'' + ymd(new Date()) + '\')">Open</button>');
+  }
+  b.innerHTML = h;
+}
+function openPlanned(k) {
+  var pl = CAL[k] && CAL[k].plan; if (!pl || pl.rest || !PROGS[pl.p] || !PROGS[pl.p].days[pl.d]) return;
+  closeCal(); if (CUR !== pl.p) { stopLoop(); useProg(pl.p); renderProgs(); saveProg(); }
+  selectDay(pl.d); window.scrollTo(0, 0);
+}
+function openCal() { CS.ref = CS.ref || new Date(); CS.sel = CS.sel || ymd(new Date()); CS.pick = null; el('calSheet').className = 'csheet on'; renderCal(); }
+function closeCal() { el('calSheet').className = 'csheet'; }
+function calSet(k, v) { var c = CAL[k] || (CAL[k] = {}); if (v) c.plan = v; else delete c.plan; CS.pick = null; saveCal(); renderCal(); renderCalBar(); }
+function dayRow(k) {
+  var d = pdate(k), c = CAL[k] || {}, pl = c.plan, today = k === ymd(new Date()), h = '';
+  h += '<div class="wrow' + (today ? ' today' : '') + '"><div class="wtop"><div class="wdate"><small>' + WD[d.getDay()] + '</small><b>' + d.getDate() + '</b></div><div class="wmid">';
+  if (pl && pl.rest) h += '<div class="wplan">😴 Rest day</div>';
+  else if (pl) { var wn = wName(pl.p, pl.d); h += '<div class="wplan">' + pEmo(pl.p) + ' ' + esc(wn.indexOf(pLabel(pl.p)) === 0 ? wn : pLabel(pl.p) + ' · ' + wn) + '</div>'; }
+  else h += '<div class="wplan none">Not planned</div>';
+  (c.log || []).forEach(function (e) { h += '<div class="wlog">' + esc(logText(e)) + '</div>'; });
+  h += '</div><div class="wbtns">' + (pl && !pl.rest ? '<button class="btn" onclick="openPlanned(\'' + k + '\')">▶ Open</button>' : '') + '<button class="btn ghost" onclick="CS.pick=CS.pick===\'' + k + '\'?null:\'' + k + '\';CS.pickP=' + (pl && pl.p ? '\'' + pl.p + '\'' : 'CUR') + ';renderCal()">' + (pl ? 'Change' : '+ Plan') + '</button></div></div>';
+  if (CS.pick === k) {
+    var pp = CS.pickP || CUR;
+    h += '<div class="cpick"><div class="chips">';
+    ['crossfit', 'hiit', 'strength', 'combos', 'extras'].forEach(function (p) { h += '<button class="chip' + (pp === p ? ' on' : '') + '" onclick="CS.pickP=\'' + p + '\';renderCal()">' + PROG_META[p][0] + '</button>'; });
+    h += '</div><div class="cdays">';
+    PROGS[pp].order.forEach(function (dk) { var D = PROGS[pp].days[dk]; if (!D) return; var on = pl && pl.p === pp && pl.d === dk; h += '<button class="' + (on ? 'on' : '') + '" onclick="calSet(\'' + k + '\',{p:\'' + pp + '\',d:\'' + dk + '\'})">' + esc(D.title || D.short) + '<small>' + esc((D.focus || '').split('·')[0]) + '</small></button>'; });
+    h += '<button onclick="calSet(\'' + k + '\',{rest:1})">😴 Rest day<small>no workout</small></button>';
+    if (pl) h += '<button onclick="calSet(\'' + k + '\',null)">✕ Clear plan<small>remove</small></button>';
+    h += '</div></div>';
+  }
+  return h + '</div>';
+}
+function copyLastWeek(mon) {
+  for (var i = 0; i < 7; i++) { var a = ymd(addDays(mon, i - 7)), b = ymd(addDays(mon, i)), pa = CAL[a] && CAL[a].plan; if (pa) { CAL[b] = CAL[b] || {}; CAL[b].plan = JSON.parse(JSON.stringify(pa)); } }
+  saveCal(); renderCal(); renderCalBar();
+}
+function fillWeek(mon) {
+  var o = PROGS[CUR].order, n = 0;
+  for (var i = 0; i < 7 && n < o.length; i++) { var dd = addDays(mon, i), wd = dd.getDay(); if (wd === 0 || wd === 3) continue; var k = ymd(dd); CAL[k] = CAL[k] || {}; CAL[k].plan = { p: CUR, d: o[n++] }; }
+  saveCal(); renderCal(); renderCalBar();
+}
+function renderCal() {
+  var h = '<div class="ch"><h2>📅 Calendar</h2><button class="btn ghost" onclick="closeCal()">✕ Close</button></div>';
+  h += '<div class="cseg"><button class="' + (CS.view === 'week' ? 'on' : '') + '" onclick="CS.view=\'week\';CS.pick=null;renderCal()">🗓️ Plan the week</button><button class="' + (CS.view === 'month' ? 'on' : '') + '" onclick="CS.view=\'month\';CS.pick=null;renderCal()">📆 Month & history</button></div>';
+  if (CS.view === 'week') {
+    var mon = monday(CS.ref), sun = addDays(mon, 6);
+    h += '<div class="cnav"><button onclick="CS.ref=addDays(CS.ref,-7);CS.pick=null;renderCal()">‹</button><span>' + MO[mon.getMonth()].slice(0, 3) + ' ' + mon.getDate() + ' – ' + MO[sun.getMonth()].slice(0, 3) + ' ' + sun.getDate() + '</span><button onclick="CS.ref=addDays(CS.ref,7);CS.pick=null;renderCal()">›</button></div>';
+    h += '<div class="chips" style="margin-bottom:10px;flex-wrap:wrap"><button class="chip" onclick="copyLastWeek(monday(CS.ref))">⧉ Copy last week</button><button class="chip" onclick="fillWeek(monday(CS.ref))">✨ Fill with ' + esc(PROG_META[CUR][0]) + '</button><button class="chip" onclick="CS.ref=new Date();renderCal()">This week</button></div>';
+    for (var i = 0; i < 7; i++) h += dayRow(ymd(addDays(mon, i)));
+  } else {
+    var r = CS.ref, first = new Date(r.getFullYear(), r.getMonth(), 1), start = monday(first), tk = ymd(new Date());
+    h += '<div class="cnav"><button onclick="CS.ref=new Date(CS.ref.getFullYear(),CS.ref.getMonth()-1,1);renderCal()">‹</button><span>' + MO[r.getMonth()] + ' ' + r.getFullYear() + '</span><button onclick="CS.ref=new Date(CS.ref.getFullYear(),CS.ref.getMonth()+1,1);renderCal()">›</button></div>';
+    h += '<div class="mgrid">' + ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(function (x) { return '<div class="mh">' + x + '</div>'; }).join('');
+    for (var j = 0; j < 42; j++) {
+      var dd = addDays(start, j), k = ymd(dd), c = CAL[k] || {}, pl = c.plan;
+      if (j >= 35 && dd.getMonth() !== r.getMonth()) break;
+      h += '<div class="mcell' + (dd.getMonth() !== r.getMonth() ? ' out' : '') + (k === tk ? ' today' : '') + (k === CS.sel ? ' sel' : '') + '" onclick="CS.sel=\'' + k + '\';CS.pick=null;renderCal()"><div class="mn2">' + dd.getDate() + '</div>';
+      if (pl) h += '<span class="mp">' + (pl.rest ? '😴 Rest' : pEmo(pl.p) + ' ' + esc((PROGS[pl.p] && PROGS[pl.p].days[pl.d] || {}).short || '')) + '</span>';
+      (c.log || []).forEach(function (e) { h += '<span class="md2">✓ ' + pEmo(e.p) + ' ' + esc((PROGS[e.p] && PROGS[e.p].days[e.d] || {}).short || '') + '</span>'; });
+      h += '</div>';
+    }
+    h += '</div><div class="clegend">Dashed = planned · green = done (saved when you tap Start or finish a section)</div>';
+    if (CS.sel) h += dayRow(CS.sel);
+  }
+  el('calBox').innerHTML = h;
+}
+
 // ---------- SAVE / LOAD ----------
 initProgs();
 var DEFAULT_PROG = JSON.stringify(PROGS);
@@ -2375,14 +2541,17 @@ function loadHist(v) { try { if (v) HIST = typeof v === 'string' ? JSON.parse(v)
 // ---------- START ----------
 (function () {
   var map = { 1: 'mon', 2: 'tue', 4: 'thu', 5: 'fri', 6: 'sat' };
-  function pick() { var l = PROGS[CUR].last; if (l && DAYS[l]) return l; var k = map[new Date().getDay()]; return DAYS[k] ? k : DAY_ORDER[0]; }
-  try { applyProg(localStorage.getItem('hcf_program')); loadHist(localStorage.getItem('hcf_hist')); } catch (e) {}
+  function pick() { var tp = CAL[ymd(new Date())] && CAL[ymd(new Date())].plan; if (tp && tp.p === CUR && DAYS[tp.d]) return tp.d; var l = PROGS[CUR].last; if (l && DAYS[l]) return l; var k = map[new Date().getDay()]; return DAYS[k] ? k : DAY_ORDER[0]; }
+  try { applyProg(localStorage.getItem('hcf_program')); loadHist(localStorage.getItem('hcf_hist')); loadCal(localStorage.getItem('hcf_cal')); } catch (e) {}
+  try { var tp0 = CAL[ymd(new Date())] && CAL[ymd(new Date())].plan; if (tp0 && !tp0.rest && PROGS[tp0.p] && PROGS[tp0.p].days[tp0.d]) useProg(tp0.p); } catch (e) {}
+  if (S.gearOpen === undefined && window.innerWidth >= 1000) { S.gearOpen = true; S.planOpen = true; }
   el('editBtn').onclick = toggleEdit;
   renderProgs(); selectDay(pick());
   try {
     if (window.mausbot && mausbot.state && mausbot.state.get) {
       Promise.resolve(mausbot.state.get('program')).then(function (v) { if (applyProg(v)) { renderProgs(); selectDay(DAYS[S.day] ? S.day : pick()); } }, function () {});
       Promise.resolve(mausbot.state.get('hist')).then(loadHist, function () {});
+      Promise.resolve(mausbot.state.get('cal')).then(function (v) { if (v && !localStorage.getItem('hcf_cal')) { loadCal(v); renderCalBar(); } }, function () {});
     }
   } catch (e) {}
 })();
