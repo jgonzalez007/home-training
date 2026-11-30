@@ -105,6 +105,7 @@
   .pkl { overflow-y: auto; flex: 1; min-height: 120px; }
   .pki { display: flex; align-items: center; gap: 10px; padding: 8px 4px; border-bottom: 1px solid #f0f0f0; cursor: pointer; }
   .pki:hover { background: #fff8d6; }
+.rnd{background:#fff;border-radius:12px;padding:8px 12px 4px;margin-bottom:8px;box-shadow:0 1px 2px rgba(0,0,0,.08)}.rndh{display:flex;justify-content:space-between;align-items:baseline;font-weight:800;color:#0f766e;font-size:14px;padding-bottom:4px;border-bottom:1px solid #d5f3ef}.rndh small{font-weight:600;color:#3f7f78;font-size:12px}
 .ssg{border:2px solid #14b8a6;background:#ecfdfb;border-radius:14px;padding:10px 8px 2px;margin-bottom:14px}.ssgh{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;padding:0 6px 8px;color:#0f766e;font-weight:800;font-size:15px;text-transform:uppercase;letter-spacing:.03em}.ssgh small{font-size:12px;font-weight:600;text-transform:none;letter-spacing:0;color:#3f7f78}.ssg .card{margin-bottom:8px;box-shadow:0 1px 2px rgba(0,0,0,.08)}.ssg .ssc{border-left:3px solid #14b8a6}
 .sstag{background:#14b8a6;color:#04201d;border-radius:6px;padding:1px 6px;font-size:.8em;margin-right:4px}.sshead{font-size:13px;font-weight:700;color:#14b8a6;margin-bottom:8px;text-transform:uppercase;letter-spacing:.04em}.ssc{border-left:3px solid #14b8a6}
 .progs{display:flex;gap:6px;margin-bottom:10px;background:#1a1a2e;padding:5px;border-radius:12px}.prog{flex:1;padding:10px 4px;border:none;border-radius:9px;background:transparent;color:#cfd3dc;font-weight:800;font-size:14px;cursor:pointer}.prog.active{background:#ffd700;color:#1a1a2e}.prog small{display:block;font-weight:500;font-size:10px;opacity:.75}
@@ -144,7 +145,7 @@
   <div class="header">
     <h1>Home Training <button class="btn ghost" id="editBtn" style="vertical-align:middle;font-size:13px;padding:6px 12px">✏️ Edit</button></h1>
     <p>Pick a program, a day, then a section. Timers beep at 3‑2‑1 (turn your volume on).</p>
-    <button class="btn ghost" id="updBtn" onclick="forceUpdate(this)" style="margin-top:8px;font-size:12px;padding:5px 12px">🔄 Update app</button> <span class="small">v8 · Nov 29</span>
+    <button class="btn ghost" id="updBtn" onclick="forceUpdate(this)" style="margin-top:8px;font-size:12px;padding:5px 12px">🔄 Update app</button> <span class="small">v9 · Nov 29</span>
   </div>
   <div class="progs" id="progs"></div>
   <div class="days" id="days"></div>
@@ -1125,12 +1126,28 @@ function renderStrength() {
     h += '<div class="card' + (grp ? ' ssc' : '') + '">' + '<h2 class="lh">' + fig(L.lift, 'th') + '<span>' + tag + esc(L.lift) + '</span>' + swapBtn('strength.' + li) + '</h2><div class="cue"><b>Form:</b> ' + esc(L.cue) + '</div>' +
       '<div style="margin:12px 0 4px;display:flex;align-items:center;gap:10px"><span class="mn">Working weight (lb)</span><input type="number" id="w' + li + '" placeholder="lbs" value="' + (S.log.weights[L.lift] || '') + '"></div>' +
       '<div class="small" style="margin-bottom:6px">' + esc(L.note) + '</div>';
-    L.sets.forEach(function (s, si) {
+    if (!grp) L.sets.forEach(function (s, si) {
       k = idx[li + '.' + si];
       h += '<div class="row" id="st' + k + '"><div class="l"><div class="num">' + (k + 1) + '</div><div><div class="mn">' + esc(s.l) + '</div><div class="md">' + (s.w === 'work' ? 'Working weight' : esc(s.w)) + (s.rest ? ' · rest ' + fmt(s.rest) : '') + '</div></div></div><div class="r">× ' + s.reps + '</div></div>';
     });
     h += '</div>';
-    if (grp && li === G.e - 1) h += '</div>';
+    if (grp && li === G.e - 1) {
+      var mxs = 0, wu = 0; for (var x = G.s; x < G.e; x++) mxs = Math.max(mxs, lifts[x].sets.length);
+      for (var si = 0; si < mxs; si++) {
+        var lb = '', rr = '';
+        for (var x2 = G.s; x2 < G.e; x2++) { var s2 = lifts[x2].sets[si]; if (s2) { if (!lb) lb = s2.l || ''; if (s2.rest) rr = s2.rest; } }
+        var isW = /^(ramp|warm)/i.test(lb); if (isW) wu++;
+        h += '<div class="rnd"><div class="rndh"><span>' + (isW ? esc(lb) : 'Round ' + (si + 1 - wu)) + '</span><small>' + (rr ? 'then rest ' + fmt(rr) : 'no rest') + '</small></div>';
+        for (var x3 = G.s; x3 < G.e; x3++) {
+          var L3 = lifts[x3], s3 = L3.sets[si]; if (!s3) continue;
+          var t3 = /^\d+$/.test(G.tag) ? G.tag + 'abcdefgh'.charAt(x3 - G.s) : G.tag + (x3 - G.s + 1);
+          k = idx[x3 + '.' + si];
+          h += '<div class="row" id="st' + k + '"><div class="l"><div class="num">' + (k + 1) + '</div><div><div class="mn"><b class="sstag">' + esc(t3) + '</b> ' + esc(L3.lift) + '</div><div class="md">' + (s3.w === 'work' ? 'Working weight' : esc(s3.w)) + '</div></div></div><div class="r">× ' + s3.reps + '</div></div>';
+        }
+        h += '</div>';
+      }
+      h += '</div>';
+    }
   });
   el('view').innerHTML = h;
   lifts.forEach(function (L, li) {
