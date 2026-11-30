@@ -120,6 +120,18 @@
   .gear .glist { padding: 0 14px 12px; }
   .gear .grow { display: flex; flex-direction: column; padding: 7px 0; border-top: 1px solid #eee; font-size: 13px; }
   .gear .grow span { color: #777; font-size: 12px; margin-top: 2px; }
+  .gear .gmore2 { display: block; font-size: 12px; color: #888; }
+  .gear .plist { padding: 0 14px 12px; }
+  .psec { border-top: 1px solid #eee; padding-top: 8px; margin-top: 4px; }
+  .pst { font-weight: 800; font-size: 13px; margin-bottom: 4px; }
+  .pgrp { border-left: 4px solid #14b8a6; background: #f2fbfa; border-radius: 8px; padding: 6px 10px; margin: 6px 0; }
+  .pgl { font-weight: 800; font-size: 12px; color: #0f766e; text-transform: uppercase; letter-spacing: .3px; margin-bottom: 2px; }
+  .pgl small { text-transform: none; font-weight: 600; color: #5b8f8a; letter-spacing: 0; }
+  .pit { display: flex; justify-content: space-between; gap: 10px; padding: 4px 0; font-size: 13px; }
+  .pit .pn { font-weight: 600; }
+  .pit .pn small { display: block; font-weight: 400; color: #888; font-size: 11.5px; }
+  .pit .pn { min-width: 0; flex: 1 1 55%; }
+  .pit .pr { font-weight: 700; color: #1a1a2e; font-size: 12px; text-align: right; flex: 0 1 45%; max-width: 45%; }
 </style>
 <style>
   /* home-screen (standalone) spacing: keep the last card clear of the home indicator */
@@ -131,7 +143,7 @@
   <div class="header">
     <h1>Home Training <button class="btn ghost" id="editBtn" style="vertical-align:middle;font-size:13px;padding:6px 12px">✏️ Edit</button></h1>
     <p>Pick a program, a day, then a section. Timers beep at 3‑2‑1 (turn your volume on).</p>
-    <button class="btn ghost" id="updBtn" onclick="forceUpdate(this)" style="margin-top:8px;font-size:12px;padding:5px 12px">🔄 Update app</button> <span class="small">v6 · Nov 29</span>
+    <button class="btn ghost" id="updBtn" onclick="forceUpdate(this)" style="margin-top:8px;font-size:12px;padding:5px 12px">🔄 Update app</button> <span class="small">v7 · Nov 29</span>
   </div>
   <div class="progs" id="progs"></div>
   <div class="days" id="days"></div>
@@ -141,6 +153,7 @@
     <button class="btn" id="sessBtn">Start</button>
   </div>
   <div class="gear" id="gear"></div>
+  <div class="gear" id="plan"></div>
   <div class="tabs" id="tabs"></div>
   <div id="view"></div>
 </div>
@@ -865,7 +878,7 @@ function gearItems(d) {
     add(L.lift, L.lift + ' | ' + w, (L.cue || '') + ' ' + (L.note || ''));
   });
   if (d.wod) {
-    (d.wod.items || []).forEach(function (m) { add(m.n, m.n + ' | ' + (m.d || '')); });
+    wodItems(d.wod).forEach(function (m) { add(m.n, m.n + ' | ' + (m.d || '')); });
   }
   (d.warmup || []).concat(d.cooldown || []).forEach(function (m) { add(m.n.replace(/^Round \d+: /i, ''), m.n + ' | ' + (m.d || '')); });
   return out;
@@ -918,6 +931,59 @@ function renderGear() {
   box.querySelector('details').ontoggle = function () { S.gearOpen = this.open; };
 }
 
+
+function wodItems(w) {
+  if (!w) return [];
+  if (w.items && w.items.length) return w.items;
+  var o = [];
+  if (w.odd) o.push({ n: w.odd.n, d: 'Odd minutes · ' + (w.odd.d || ''), r: w.odd.r });
+  if (w.even) o.push({ n: w.even.n, d: 'Even minutes · ' + (w.even.d || ''), r: w.even.r });
+  return o;
+}
+// ---------- TODAY'S EXERCISES ----------
+function planSets(L) {
+  var all = L.sets || [], w = all.filter(function (x) { return !/^(ramp|warm)/i.test(x.l || ''); });
+  if (!w.length) w = all; if (!w.length) return '';
+  var reps = w[0].reps, same = w.every(function (x) { return String(x.reps) === String(reps); });
+  var t = w.length + ' × ' + (same ? reps : w.map(function (x) { return x.reps; }).join('/'));
+  var wt = w[0].w && w[0].w !== 'work' ? ' · ' + w[0].w : '';
+  return t + wt;
+}
+function planFor(d) {
+  var sec = [];
+  if ((d.warmup || []).length) sec.push({ t: '🔥 Warm-up', groups: [{ items: d.warmup.map(function (m) { return [m.n, m.d || '', fmt(m.t)]; }) }] });
+  var L = d.strength || [];
+  if (L.length) {
+    var groups = [], cn = 0, combo = CUR === 'combos' || CUR === 'extras';
+    for (var i = 0; i < L.length;) {
+      var j = i + 1;
+      while (j < L.length && ((L[i].ss && L[j].ss === L[i].ss) || /go straight to/i.test(L[j - 1].note || '') || (combo && L[j - 1].sets && L[j - 1].sets[0] && L[j - 1].sets[0].rest === 0))) j++;
+      var g = L.slice(i, j), lab = '';
+      if (g.length > 1) { cn++; lab = combo ? 'Combo ' + cn : (g.length >= 4 ? 'Giant set' : g.length === 3 ? 'Tri-set' : 'Superset') + ' ' + (L[i].ss && L[i].ss.length <= 2 ? L[i].ss : cn); }
+      var rounds = g.length > 1 ? (g[0].sets || []).filter(function (x) { return !/^(ramp|warm)/i.test(x.l || ''); }).length : 0;
+      groups.push({ lab: lab, sub: rounds ? rounds + ' rounds, back-to-back' : '', items: g.map(function (x) { return [x.lift, '', planSets(x)]; }) });
+      i = j;
+    }
+    sec.push({ t: CUR === 'combos' || CUR === 'extras' ? '🔗 Combos' : '🏋️ Strength', groups: groups });
+  }
+  if (wodItems(d.wod).length) sec.push({ t: PROG_META[CUR][2], groups: [{ lab: d.wod.name || '', sub: '', items: wodItems(d.wod).map(function (m) { return [m.n, m.d || '', m.r || '']; }) }] });
+  if ((d.cooldown || []).length) sec.push({ t: '🧘 Cool-down', groups: [{ items: d.cooldown.map(function (m) { return [m.n, m.d || '', fmt(m.t)]; }) }] });
+  return sec;
+}
+function renderPlan() {
+  var box = el('plan'); if (!box || !DAYS[S.day]) return;
+  var sec = planFor(DAYS[S.day]), n = 0, gc = 0;
+  var body = sec.map(function (s) {
+    return '<div class="psec"><div class="pst">' + s.t + '</div>' + s.groups.map(function (g) {
+      if (g.lab) gc++;
+      var rows = g.items.map(function (x) { n++; return '<div class="pit"><span class="pn">' + esc(x[0]) + (x[1] ? '<small>' + esc(x[1]) + '</small>' : '') + '</span><span class="pr">' + esc(x[2]) + '</span></div>'; }).join('');
+      return g.lab ? '<div class="pgrp"><div class="pgl">' + esc(g.lab) + (g.sub ? ' <small>' + esc(g.sub) + '</small>' : '') + '</div>' + rows + '</div>' : rows;
+    }).join('') + '</div>';
+  }).join('');
+  var main = sec.filter(function (s) { return !/Warm|Cool/.test(s.t); }).map(function (s) { return s.groups.map(function (g) { return g.items.length; }).reduce(function (a, b) { return a + b; }, 0); }).reduce(function (a, b) { return a + b; }, 0);
+  box.innerHTML = '<details' + (S.planOpen ? ' open' : '') + '><summary><span class="gt">📝 Today\'s exercises</span><span class="gmore2">' + main + ' main moves' + (gc ? ' in ' + gc + ' group' + (gc > 1 ? 's' : '') : '') + ' + warm-up and cool-down · tap to see all</span></summary><div class="plist">' + body + '</div></details>';
+  box.querySelector('details').ontoggle = function () { S.planOpen = this.open; };
+}
 // ---------- DAY + TABS ----------
 function renderDays() {
   var h = '';
@@ -957,7 +1023,7 @@ function renderTabs() {
   });
 }
 function selectTab(t) {
-  stopLoop(); S.tab = t; renderTabs(); renderGear();
+  stopLoop(); S.tab = t; renderTabs(); renderGear(); renderPlan();
   if (EDIT) { renderEdit(); return; }
   if (t === 'warmup') renderTimedList('warmup', 'Warm-up', 'Each move runs on its own timer and moves on automatically.');
   else if (t === 'cooldown') renderTimedList('cooldown', 'Cool-down', 'Hold each stretch. Breathe slowly.');
