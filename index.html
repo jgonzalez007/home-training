@@ -111,7 +111,7 @@
 .rnd{background:#fff;border-radius:12px;padding:8px 12px 4px;margin-bottom:8px;box-shadow:0 1px 2px rgba(0,0,0,.08)}.rndh{display:flex;justify-content:space-between;align-items:baseline;font-weight:800;color:#0f766e;font-size:14px;padding-bottom:4px;border-bottom:1px solid #d5f3ef}.rndh small{font-weight:600;color:#3f7f78;font-size:12px}
 .ssg{border:2px solid #14b8a6;background:#ecfdfb;border-radius:14px;padding:10px 8px 2px;margin-bottom:14px}.ssgh{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;padding:0 6px 8px;color:#0f766e;font-weight:800;font-size:15px;text-transform:uppercase;letter-spacing:.03em}.ssgh small{font-size:12px;font-weight:600;text-transform:none;letter-spacing:0;color:#3f7f78}.ssg .card{margin-bottom:8px;box-shadow:0 1px 2px rgba(0,0,0,.08)}.ssg .ssc{border-left:3px solid #14b8a6}
 .sstag{background:#14b8a6;color:#04201d;border-radius:6px;padding:1px 6px;font-size:.8em;margin-right:4px}.sshead{font-size:13px;font-weight:700;color:#14b8a6;margin-bottom:8px;text-transform:uppercase;letter-spacing:.04em}.ssc{border-left:3px solid #14b8a6}
-.progs{display:flex;gap:6px;margin-bottom:10px;background:#1a1a2e;padding:5px;border-radius:12px}.prog{flex:1;padding:10px 4px;border:none;border-radius:9px;background:transparent;color:#cfd3dc;font-weight:800;font-size:14px;cursor:pointer}.prog.active{background:#ffd700;color:#1a1a2e}.prog small{display:block;font-weight:500;font-size:10px;opacity:.75}
+.progs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;background:#1a1a2e;padding:5px;border-radius:12px}.prog{flex:1 0 22%;padding:10px 4px;border:none;border-radius:9px;background:transparent;color:#cfd3dc;font-weight:800;font-size:14px;cursor:pointer}.prog.active{background:#ffd700;color:#1a1a2e}.prog small{display:block;font-weight:500;font-size:10px;opacity:.75}
 .ivl{display:inline-block;padding:3px 10px;border-radius:20px;font-weight:800;font-size:13px;margin-bottom:4px}.ivl.work{background:#16a34a;color:#fff}.ivl.rest{background:#64748b;color:#fff}
   .gear details { background: #fff; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,.1); margin-bottom: 12px; }
   .gear summary { list-style: none; cursor: pointer; padding: 12px 14px; }
@@ -211,7 +211,7 @@
   <div class="header">
     <h1>Home Training <button class="btn ghost" id="editBtn" style="vertical-align:middle;font-size:13px;padding:6px 12px">✏️ Edit</button> <button class="btn ghost" id="calBtn" onclick="openCal()" style="vertical-align:middle;font-size:13px;padding:6px 12px">📅 Calendar</button></h1>
     <p>Pick a program, a day, then a section. Timers beep at 3‑2‑1 (turn your volume on).</p>
-    <button class="btn ghost" id="updBtn" onclick="forceUpdate(this)" style="margin-top:8px;font-size:12px;padding:5px 12px">🔄 Update app</button> <span class="small">v12 · Nov 29</span>
+    <button class="btn ghost" id="updBtn" onclick="forceUpdate(this)" style="margin-top:8px;font-size:12px;padding:5px 12px">🔄 Update app</button> <span class="small">v13 · Dec 3</span>
   </div>
   <div class="progs" id="progs"></div>
   <div class="days" id="days"></div>
@@ -860,18 +860,208 @@ var EXTRA_DAYS = {
     ], wod: null, cooldown: cp(CD_GEN) }
 };
 
+
+// ---- THE YARD: Tilmon M. Keaton / The Yard LA routines, from his YouTube (captions + descriptions, 2026-12-03), adapted to home gear ----
+// His signature: start with calisthenics, then "10 sets of everything", pyramids, drop sets and circuits.
+function YS(name, grp, cue, rounds, reps, w, rest, note, last) { return SL(name, grp, cue, rounds, reps, w, rest, note, last); }
+function PYR(name, grp, cue, steps, rest, note) {
+  return { lift: name, ss: grp, cue: cue, note: note || '', sets: steps.map(function (s, i) { return { l: s[0], w: s[1], reps: s[2], rest: i === steps.length - 1 ? rest : (s[3] === undefined ? 0 : s[3]) }; }) };
+}
+var YARD_DAYS = {
+  yd1: { short: '10×10 bench', title: 'The Yard · 10×10 chest + dips', focus: 'Calisthenics opener · 10 sets of 10 · 10 sets of dips · ~50 min',
+    warmup: cp(WU_GEN),
+    strength: [
+      YS('Push-ups (calisthenics opener)', 'A', 'He always opens with push-ups, dips or pull-ups to get the blood flowing.', 5, '10', 'Bodyweight', 30, 'Quick sets, 30 s rest.'),
+      YS('DB bench press (10×10)', 'B', 'Same weight all 10 sets. At the Yard they bench their bodyweight; at home pick a DB you can get 10 with on set 1 and still fight for on set 10.', 10, '10', '40–50 lb each hand', 75, 'Video: "How To Build A Massive Chest (The 10x10 Blueprint)".'),
+      YS('Dips (10 sets)', 'C', 'Bodyweight dips on the dip bar, chest slightly forward. Add a DB between the feet if 10 is easy.', 10, '10', 'Bodyweight', 60, 'Scale: bench dips.')
+    ], wod: null, cooldown: cp(CD_GEN) },
+  yd2: { short: '45s incline', title: 'The Yard · Chest "45s"', focus: 'Push-ups · 15 + 15 + 15 incline tri-set × 4 · ~35 min',
+    warmup: cp(WU_GEN),
+    strength: [
+      YS('Push-ups (crazy push-ups opener)', 'A', 'Two hard sets to near failure before touching a weight.', 2, 'max', 'Bodyweight', 60, ''),
+      YS('Incline DB fly', 'B', '"45" = 15 flies + 15 + 15 presses, no rest. Pick a weight your wrists and elbows can control.', 4, '15', '15–25 lb each hand', 0, 'Go straight to: Incline DB squeeze press.'),
+      YS('Incline DB squeeze press', 'B', 'DBs pressed together the whole rep (his middle 15 — sounds like "sholdies" in the video).', 4, '15', 'same DBs', 0, 'Go straight to: Incline DB press.'),
+      YS('Incline DB press', 'B', 'Normal press to finish the 45 reps.', 4, '15', 'same DBs', 120, 'Then rest 2 min. 4 rounds = 180 reps.', true)
+    ], wod: null, cooldown: cp(CD_GEN) },
+  yd3: { short: 'Chest+tri', title: 'The Yard · Chest + triceps circuit', focus: 'Fly 5×10 · incline 10×10 · 4-station circuit · abs · ~55 min',
+    warmup: cp(WU_GEN),
+    strength: [
+      YS('Push-ups (opener)', 'A', 'Start with push-ups, then flies to warm the chest before going heavy.', 2, '20', 'Bodyweight', 45, ''),
+      YS('DB fly (flat bench)', 'B', 'Light warm-up flies, wide and slow.', 5, '10', '15–30 lb each hand', 45, ''),
+      YS('Incline DB press', 'C', '10 sets of 10, same weight.', 10, '10', '35–50 lb each hand', 75, 'Beginners: 5 sets, build up to 10.'),
+      YS('DB overhead triceps extension', 'D', 'Station 1 (his cable push-down). One DB, both hands.', 4, '15', '30–40 lb', 0, 'Go straight to: Incline DB press.'),
+      YS('Incline DB press (circuit)', 'D', 'Station 2, lighter than before.', 4, '15', '25–30 lb each hand', 0, 'Go straight to: Dips.'),
+      YS('Dips', 'D', 'Station 3.', 4, '20', 'Bodyweight', 0, 'Go straight to: Diamond push-ups.'),
+      YS('Diamond push-ups', 'D', 'Station 4. Hands together under the chest, elbows tucked.', 4, '15', 'Bodyweight', 90, 'Then rest 90 s.', true)
+    ],
+    wod: { type: 'chipper', name: 'Abs circuit to finish', cap: 6,
+      items: [ { n: 'Alternating toe taps', d: 'Shoulders off the floor', r: '30 / side' }, { n: 'Crunch reach-ups', d: 'Hands slide to the top of the knees', r: '30' }, { n: 'Russian twist', d: 'Tap the floor each side', r: '30 / side' }, { n: 'Knee drives', d: 'Hands back, drive knees to chest', r: '20' }, { n: 'Plank hold', d: 'Keep breathing', r: '45 s' } ],
+      target: 'Non-stop, about 5 minutes.', scale: 'Halve the reps.' },
+    cooldown: cp(CD_GEN) },
+  yd4: { short: '21s bench', title: 'The Yard · 21s bench + 1-to-10 ladder', focus: '10 sets calisthenics · 21s × 4 · 1-to-10 ladder under 5 min · ~45 min',
+    warmup: cp(WU_GEN),
+    strength: [
+      YS('Pull-ups (10 sets)', 'A', 'Warm-up calisthenics: 10 quick sets. Push-ups or dips work too.', 10, '5', 'Bodyweight', 30, ''),
+      YS('DB bench press 21s', 'B', '7 bottom-half reps + 7 top-half reps + 7 full reps = 21, no rest. Sounds easy — it is not.', 4, '7 + 7 + 7', '30–40 lb each hand', 90, 'Video: "21s Bench Press Explained".'),
+      YS('DB bench press 21s — grip switch (optional)', 'C', 'His short shows 21s split across grips: 7 normal, 7 neutral (palms in), 7 reverse (palms up).', 2, '7 + 7 + 7', '25–35 lb each hand', 90, '')
+    ],
+    wod: { type: 'chipper', name: '1-to-10 ladder · under 5 min', cap: 5,
+      items: [ { n: 'DB bench press ladder', d: '1 rep, set the DBs down, 2 reps, set down… up to 10 (55 reps). Do not get off the bench.', r: '1→10' } ],
+      target: 'Everyone at the Yard finished under 5 min. Next time go up 5–10 lb.', scale: 'Push-ups 1→10 instead.' },
+    cooldown: cp(CD_GEN) },
+  yd5: { short: 'Prison drop', title: 'The Yard · Prison drop-set chest', focus: '3 drop sets × 4 weights × 10 reps × 4 rounds · 160 reps each · ~50 min',
+    warmup: cp(WU_GEN),
+    strength: [
+      PYR('DB bench press — drop set', 'A', 'Drop the weight every 10 reps, no rest inside the drop. 4 rounds.', [['Round 1 · 50s', '50 lb', '10'], ['50 → 40', '40 lb', '10'], ['40 → 30', '30 lb', '10'], ['30 → 20', '20 lb', '10', 90], ['Round 2 · 50s', '50 lb', '10'], ['→ 40', '40 lb', '10'], ['→ 30', '30 lb', '10'], ['→ 20', '20 lb', '10', 90], ['Round 3 · 50s', '50 lb', '10'], ['→ 40', '40 lb', '10'], ['→ 30', '30 lb', '10'], ['→ 20', '20 lb', '10', 90], ['Round 4 · 50s', '50 lb', '10'], ['→ 40', '40 lb', '10'], ['→ 30', '30 lb', '10'], ['→ 20', '20 lb', '10']], 120, 'Video: "Can You Finish This Prison Workout?"'),
+      PYR('DB fly — drop set', 'B', 'Same idea with flies: 4 weights, 10 each, 4 rounds.', [['Round 1 · 25s', '25 lb', '10'], ['→ 20', '20 lb', '10'], ['→ 15', '15 lb', '10'], ['→ 10', '10 lb', '10', 90], ['Round 2 · 25s', '25 lb', '10'], ['→ 20', '20 lb', '10'], ['→ 15', '15 lb', '10'], ['→ 10', '10 lb', '10', 90], ['Round 3 · 25s', '25 lb', '10'], ['→ 20', '20 lb', '10'], ['→ 15', '15 lb', '10'], ['→ 10', '10 lb', '10', 90], ['Round 4 · 25s', '25 lb', '10'], ['→ 20', '20 lb', '10'], ['→ 15', '15 lb', '10'], ['→ 10', '10 lb', '10']], 120, ''),
+      PYR('Incline DB press — drop set', 'C', 'Last drop set, incline. Stop at 2 rounds if form breaks.', [['Round 1 · 45s', '45 lb', '10'], ['→ 35', '35 lb', '10'], ['→ 25', '25 lb', '10'], ['→ 15', '15 lb', '10', 90], ['Round 2 · 45s', '45 lb', '10'], ['→ 35', '35 lb', '10'], ['→ 25', '25 lb', '10'], ['→ 15', '15 lb', '10', 90], ['Round 3 · 45s', '45 lb', '10'], ['→ 35', '35 lb', '10'], ['→ 25', '25 lb', '10'], ['→ 15', '15 lb', '10', 90], ['Round 4 · 45s', '45 lb', '10'], ['→ 35', '35 lb', '10'], ['→ 25', '25 lb', '10'], ['→ 15', '15 lb', '10']], 0, '')
+    ], wod: null, cooldown: cp(CD_GEN) },
+  yd6: { short: 'Arms 10×', title: 'The Yard · Arm day, 10 sets of everything', focus: '10→1 curl/tri ladder · 4 moves × 10 sets · ~60 min',
+    warmup: cp(WU_GEN),
+    strength: [
+      PYR('Z-bar curl + skull crusher ladder', 'A', 'Curl 10, skull crusher 10, curl 9, skull 9… down to 1. With a partner: one curls while the other does triceps.', [['10 + 10', 'Z bar + 10–25 lb', '10'], ['9 + 9', '', '9'], ['8 + 8', '', '8'], ['7 + 7', '', '7'], ['6 + 6', '', '6'], ['5 + 5', '', '5'], ['4 + 4', '', '4'], ['3 + 3', '', '3'], ['2 + 2', '', '2'], ['1 + 1', '', '1']], 90, '55 reps of each.'),
+      YS('DB curl', 'B', 'Superset: curl 10 …', 10, '10', '20–30 lb each hand', 0, 'Go straight to: DB overhead triceps extension.'),
+      YS('DB overhead triceps extension', 'B', '… then triceps 10 (his cable push-down). 10 rounds, 10 each.', 10, '10', '30–40 lb', 60, 'Then rest 60 s.', true),
+      YS('DB triceps kickback', 'C', '"Kick-outs": hinge on the bench, elbow high, kick back and squeeze.', 10, '10', '15–25 lb', 45, ''),
+      YS('Incline spider curl', 'D', 'His preacher curl, done face-down on the incline bench. One arm at a time is fine.', 10, '10', '15–25 lb each hand', 45, 'Beginners: 5 sets of each, work up to 10.')
+    ], wod: null, cooldown: cp(CD_GEN) },
+  yd7: { short: 'Shoulders', title: 'The Yard · Shoulder pyramid + plate superset', focus: 'DB press 25→50→25 pyramid · plate tri-set · ~45 min',
+    warmup: cp(WU_GEN),
+    strength: [
+      PYR('Seated DB shoulder press pyramid', 'A', 'Climb 25 → 50, then come back down. Short rests only.', [['25s', '25 lb each hand', '10', 30], ['30s', '30 lb each hand', '10', 30], ['35s', '35 lb each hand', '8', 45], ['40s', '40 lb each hand', '6', 45], ['45s', '45 lb each hand', '5', 60], ['50s', '50 lb each hand', '3–5', 60], ['45s', '45 lb each hand', '5', 45], ['40s', '40 lb each hand', '6', 45], ['35s', '35 lb each hand', '8', 30], ['30s', '30 lb each hand', '10', 30], ['25s', '25 lb each hand', 'max', 0]], 120, 'Videos: "Don\'t Try This Shoulder Workout" / "My Shoulders Are SHREDDED".'),
+      YS('Plate overhead press', 'B', 'One plate, arms lock out overhead. Not a curl — arms straight.', 4, '15', '25–45 lb plate', 0, 'Go straight to: Plate upright row.'),
+      YS('Plate upright row', 'B', 'Pull the plate to chin height, elbows high.', 4, '15', 'same plate', 0, 'Go straight to: Plate halo.'),
+      YS('Plate halo', 'B', 'Circle the plate around your head, both directions.', 4, '15', 'same plate', 90, 'Then rest 90 s. Video: "The Only Shoulder Superset You\'ll Ever Need (1 Plate!)".', true)
+    ], wod: null, cooldown: cp(CD_GEN) },
+  yd8: { short: '1,000 legs', title: 'The Yard · 1,000-rep leg day', focus: 'Squat 10×10 · superset 10×10 · 4-move circuit · ~75 min',
+    warmup: cp(WU_GEN),
+    strength: [
+      YS('Barbell front squat (clean it up first)', 'A', 'His is a back squat 10×10. With no rack, clean the bar to your shoulders and front squat.', 10, '10', 'Bar + 25–45 lb', 60, '100 reps.'),
+      YS('Landmine squat', 'B', 'His leg press, swapped for the landmine.', 10, '10', 'Bar + 25–45 lb', 0, 'Go straight to: DB deadlift.'),
+      YS('DB deadlift', 'B', 'Flat back, push the floor away.', 10, '10', '40–50 lb each hand', 60, 'Then rest 60 s.', true),
+      YS('Bench step-up', 'C', 'His leg extension, swapped for step-ups (10 per leg).', 10, '10', '20–30 lb each hand', 0, 'Go straight to: Standing calf raise.'),
+      YS('Standing calf raise', 'C', 'Full stretch, pause at the top.', 10, '25', 'Bodyweight or DBs', 0, 'Go straight to: Walking lunge.'),
+      YS('Walking lunge', 'C', 'Long steps, back knee kisses the floor.', 10, '10', 'Bodyweight', 0, 'Go straight to: Air squats.'),
+      YS('Air squats', 'C', 'Full depth, keep moving.', 10, '25', 'Bodyweight', 60, 'Then rest 60 s. Scale: 5 rounds = 500 reps.', true)
+    ], wod: null, cooldown: cp(CD_GEN) },
+  yd9: { short: 'Leg fire', title: 'The Yard · Leg finisher (jump + pulse)', focus: 'Jump/pulse squat rounds · 100 lunges · ~20 min',
+    warmup: cp(WU_GEN),
+    strength: [
+      YS('Jump squat', 'A', '10 jump squats …', 4, '10', 'Bodyweight', 0, 'Go straight to: Pulse squat.'),
+      YS('Pulse squat', 'A', '… then 10 pulse squats: stay low, bounce the bottom quarter.', 4, '10', 'Bodyweight', 45, 'Then rest 45 s.', true),
+      YS('Jump squat (5s)', 'B', '5 jump squats …', 4, '5', 'Bodyweight', 0, 'Go straight to: Pulse squat.'),
+      YS('Pulse squat (5s)', 'B', '… then 5 pulse squats.', 4, '5', 'Bodyweight', 45, 'Then rest 45 s.', true),
+      YS('Walking lunge (100)', 'C', 'Out and back until you hit 100 total.', 1, '100', 'Bodyweight', 0, 'His full version adds 15 min of stairs and 400 jump squats.')
+    ], wod: null, cooldown: cp(CD_GEN) },
+  yd10: { short: '5-4-3-2-1', title: 'The Yard · 5-4-3-2-1 circuit', focus: '100 push-ups + 100 squats warm-up · 5 rounds · ~30 min',
+    warmup: [ { n: 'Push-ups', d: '100 total, any sets', t: 240 }, { n: 'Air squats', d: '100 total', t: 180 } ],
+    strength: [],
+    wod: { type: 'rounds', name: '5 rounds · 5-4-3-2-1 · rest 60–90 s between rounds', rounds: 5, cap: 20,
+      items: [ { n: 'Push-ups', d: '5, then 4, 3, 2, 1', r: '5→1' }, { n: 'DB shoulder press', d: 'He used 25s', r: '5→1' }, { n: 'DB squats', d: 'Same DBs on the shoulders', r: '5→1' } ],
+      target: 'About 1½ min per round.', scale: 'Lighter DBs or bodyweight squats. Video: "Try this for your next workout".' },
+    cooldown: cp(CD_GEN) },
+  yd11: { short: '10-rd core', title: 'The Yard · 10-round push-up + core', focus: '10 rounds, 6 moves · ~40 min',
+    warmup: cp(WU_GEN),
+    strength: [],
+    wod: { type: 'rounds', name: '10 rounds', rounds: 10, cap: 45,
+      items: [ { n: 'Push-ups', d: 'Floor', r: '20' }, { n: 'Decline push-ups', d: 'Feet on the bench', r: '20' }, { n: 'DB side bends', d: 'His "side arms", 10 per side', r: '10' }, { n: 'Barbell rollout', d: 'His ab wheel: bar with small round plates', r: '10' }, { n: 'Crunch', d: 'Regular crunches', r: '10' }, { n: 'KB hold', d: 'Hold a heavy KB at the chest', r: '20 s' } ],
+      target: 'Video: "The 10-Round Challenge".', scale: '5 rounds, or 10 push-ups per set.' },
+    cooldown: cp(CD_GEN) },
+  yd12: { short: '15-min burn', title: 'The Yard · 15-minute finisher + 100 push-ups', focus: '5 rounds rows / abs / swings / sprint · 4×25 push-ups',
+    warmup: cp(WU_GEN),
+    strength: [
+      YS('Push-ups 4×25', 'A', '100 push-ups a day, his standard. Can\'t do 25? 10 sets of 10, or 2×50 twice a day.', 4, '25', 'Bodyweight', 30, 'Video: "100 Push-ups: 5 Minutes to a Stronger Upper Body".')
+    ],
+    wod: { type: 'rounds', name: '5 rounds straight through', rounds: 5, cap: 15,
+      items: [ { n: 'DB bent-over row', d: 'His seated row', r: '12' }, { n: 'Decline sit-up', d: 'Abs', r: '12' }, { n: 'KB swings', d: '35–40 lb', r: '15' }, { n: 'Run', d: 'Sprint out and back', r: '100 m' } ],
+      target: 'Video: "Want To Burn Fat? Try This 15 Minute Finisher".', scale: 'No run → 15 burpees.' },
+    cooldown: cp(CD_GEN) }
+};
+
+// ---- COMPLEXES: classic strength combos — one bar/bell, several lifts back-to-back, never put it down ----
+var COMPLEX_DAYS = {
+  cx1: { short: 'Bear', title: 'Complex · The Bear (barbell)', focus: '1 rep = 5 lifts · 5 reps per set · 5 sets · ~30 min',
+    warmup: cp(WU_GEN),
+    strength: [
+      YS('Power clean', 'A', 'Floor to shoulders, fast. One full Bear rep = all five lifts.', 5, '5', 'Bar + 25–45 lb', 0, 'Go straight to: Front squat.'),
+      YS('Barbell front squat', 'A', 'Elbows high, sit deep.', 5, '5', 'same bar', 0, 'Go straight to: Push press.'),
+      YS('Push press', 'A', 'Dip and drive the bar overhead, lower to the back.', 5, '5', 'same bar', 0, 'Go straight to: Back squat.'),
+      YS('Back squat (bar behind neck)', 'A', 'Squat with the bar on your back.', 5, '5', 'same bar', 0, 'Go straight to: Push press.'),
+      YS('Behind-neck push press', 'A', 'Drive from the back, then lower to the hips to start the next rep.', 5, '5', 'same bar', 120, 'Then rest 2 min. Don\'t put the bar down inside a set.', true)
+    ], wod: null, cooldown: cp(CD_GEN) },
+  cx2: { short: 'Barbell 6s', title: 'Complex · Javorek-style barbell', focus: '5 lifts × 6 reps · 4 rounds · ~25 min',
+    warmup: cp(WU_GEN),
+    strength: [
+      YS('Barbell upright row', 'A', 'Elbows high, bar to the chest.', 4, '6', 'Bar + 10–25 lb', 0, 'Go straight to: High pull.'),
+      YS('Barbell high pull', 'A', 'Explode from the hang, elbows up and out.', 4, '6', 'same bar', 0, 'Go straight to: Squat + push press.'),
+      YS('Behind-neck squat to push press', 'A', 'Squat, drive up and press in one move.', 4, '6', 'same bar', 0, 'Go straight to: Good morning.'),
+      YS('Good morning', 'A', 'Soft knees, hinge, flat back.', 4, '6', 'same bar', 0, 'Go straight to: Bent-over row.'),
+      YS('Barbell bent-over row', 'A', 'Pull to the belly, squeeze.', 4, '6', 'same bar', 120, 'Then rest 2 min.', true)
+    ], wod: null, cooldown: cp(CD_GEN) },
+  cx3: { short: 'DB 6-pack', title: 'Complex · Dumbbell full body', focus: '6 lifts × 6 reps · 4 rounds · ~25 min',
+    warmup: cp(WU_GEN),
+    strength: [
+      YS('DB Romanian deadlift', 'A', 'Hinge, DBs slide down the thighs.', 4, '6', '25–35 lb each hand', 0, 'Go straight to: DB bent-over row.'),
+      YS('DB bent-over row', 'A', 'Same hinge, row both.', 4, '6', 'same DBs', 0, 'Go straight to: DB hang clean.'),
+      YS('DB hang clean', 'A', 'Pop the DBs to the shoulders.', 4, '6', 'same DBs', 0, 'Go straight to: DB front squat.'),
+      YS('DB front squat', 'A', 'DBs on the shoulders, squat deep.', 4, '6', 'same DBs', 0, 'Go straight to: DB push press.'),
+      YS('DB push press', 'A', 'Dip and drive overhead.', 4, '6', 'same DBs', 0, 'Go straight to: DB reverse lunge.'),
+      YS('DB reverse lunge', 'A', '3 per leg, DBs at the sides.', 4, '6', 'same DBs', 120, 'Then rest 2 min.', true)
+    ], wod: null, cooldown: cp(CD_GEN) },
+  cx4: { short: 'Armor', title: 'Complex · Armor builder (KB 2-1-3)', focus: '2 cleans · 1 press · 3 front squats · EMOM-style · 20 min',
+    warmup: cp(WU_GEN),
+    strength: [
+      YS('Double KB clean', 'A', 'Two bells (or two DBs) to the rack, 2 reps.', 10, '2', '2 × 25–40 lb', 0, 'Go straight to: KB press.'),
+      YS('Double KB press', 'A', 'Press both overhead, 1 rep.', 10, '1', 'same bells', 0, 'Go straight to: KB front squat.'),
+      YS('Double KB front squat', 'A', 'Bells in the rack, 3 squats.', 10, '3', 'same bells', 60, 'Rest the rest of the minute (about 60 s). Up to 20 rounds over time.', true)
+    ], wod: null, cooldown: cp(CD_GEN) },
+  cx5: { short: 'Sandbag', title: 'Complex · Sandbag strongman', focus: '5 lifts back-to-back · 5 rounds · ~25 min',
+    warmup: cp(WU_GEN),
+    strength: [
+      YS('Sandbag clean', 'A', 'Rip the bag from the floor to the chest.', 5, '5', '100 lb bag (40 lb to learn)', 0, 'Go straight to: Bear-hug squat.'),
+      YS('Sandbag bear-hug squat', 'A', 'Hug it high, sit deep.', 5, '5', 'same bag', 0, 'Go straight to: Sandbag-to-shoulder.'),
+      YS('Sandbag-to-shoulder', 'A', 'Alternate shoulders.', 5, '4', 'same bag', 0, 'Go straight to: Sandbag over shoulder.'),
+      YS('Sandbag over shoulder', 'A', 'Throw it over and turn around.', 5, '4', 'same bag', 0, 'Go straight to: Bear-hug carry.'),
+      YS('Sandbag bear-hug carry', 'A', 'Walk tall, short steps.', 5, '30 m', 'same bag', 120, 'Then rest 2 min.', true)
+    ], wod: null, cooldown: cp(CD_GEN) },
+  cx6: { short: 'Trap bar', title: 'Complex · Trap bar power', focus: '4 moves · 5 rounds · ~25 min',
+    warmup: cp(WU_GEN),
+    strength: [
+      YS('Trap bar deadlift', 'A', 'Stand in the middle, push the floor away.', 5, '6', '135–225 lb', 0, 'Go straight to: Trap bar shrug.'),
+      YS('Trap bar shrug', 'A', 'Stand tall, shoulders to the ears, 1 s squeeze.', 5, '10', 'same bar', 0, 'Go straight to: Farmer carry.'),
+      YS('Trap bar farmer carry', 'A', 'Walk tall, don\'t let it swing.', 5, '30 m', 'same bar', 0, 'Go straight to: Jump squat.'),
+      YS('Jump squat', 'A', 'Drop the bar, 5 explosive bodyweight jumps.', 5, '5', 'Bodyweight', 120, 'Then rest 2 min.', true)
+    ], wod: null, cooldown: cp(CD_GEN) },
+  cx7: { short: 'Landmine', title: 'Complex · Landmine', focus: '4 moves · 4 rounds · ~25 min',
+    warmup: cp(WU_GEN),
+    strength: [
+      YS('Landmine squat to press', 'A', 'Squat with the bar end at your chest, stand and press.', 4, '8', 'Bar + 10–25 lb', 0, 'Go straight to: Landmine row.'),
+      YS('Landmine row', 'A', 'Straddle the bar, row with both hands.', 4, '10', 'same', 0, 'Go straight to: Landmine rotation.'),
+      YS('Landmine rotation', 'A', 'Arms long, rainbow side to side from the hips.', 4, '6 / side', 'same', 0, 'Go straight to: Landmine Romanian deadlift.'),
+      YS('Landmine Romanian deadlift', 'A', 'Hinge with the bar end in both hands.', 4, '10', 'same', 120, 'Then rest 2 min.', true)
+    ], wod: null, cooldown: cp(CD_GEN) },
+  cx8: { short: 'Man-maker', title: 'Complex · DB man-maker', focus: '1 rep = 5 moves · 8 reps · 4 rounds · ~25 min',
+    warmup: cp(WU_GEN),
+    strength: [
+      YS('Push-ups on DBs', 'A', 'Hands on the handles.', 4, '8', '20–30 lb each hand', 0, 'Go straight to: Renegade row.'),
+      YS('Renegade row', 'A', 'One row per arm, hips square.', 4, '8', 'same DBs', 0, 'Go straight to: DB squat clean.'),
+      YS('DB squat clean', 'A', 'Jump the feet in, clean the DBs to the shoulders.', 4, '8', 'same DBs', 0, 'Go straight to: DB thruster.'),
+      YS('DB thruster', 'A', 'Front squat straight into a press. Then back down to the push-up.', 4, '8', 'same DBs', 120, 'Then rest 2 min. Do all 5 moves for each rep if you can.', true)
+    ], wod: null, cooldown: cp(CD_GEN) }
+};
+
 var PROGS, CUR = 'crossfit';
-var PROG_META = { crossfit: ['🔥 CrossFit', 'WODs', '⏱️ WOD'], hiit: ['⚡ HIIT', 'Intervals', '⚡ Intervals'], strength: ['🏋️ Strength', 'Tri-sets', '🔥 Finisher'], combos: ['🔗 Combos', 'KnightsGym style', '🔥 Finisher'], extras: ['🎁 Extras', 'YouTube combos', '🔗 Combo'] };
+var PROG_META = { crossfit: ['🔥 CrossFit', 'WODs', '⏱️ WOD'], hiit: ['⚡ HIIT', 'Intervals', '⚡ Intervals'], strength: ['🏋️ Strength', 'Tri-sets', '🔥 Finisher'], combos: ['🔗 Combos', 'KnightsGym style', '🔥 Finisher'], extras: ['🎁 Extras', 'YouTube combos', '🔗 Combo'], yard: ['🏟️ The Yard', 'Tilmon Keaton', '🔥 Circuit'], complex: ['⛓️ Complexes', 'Strength combos', '🔥 Finisher'] };
 function initProgs() {
   STR_DAYS.legss = DAYS.legss; delete DAYS.legss;
   STR_DAYS.legss.short = 'Legs'; STR_DAYS.legss.title = 'Strength · Legs tri-sets'; STR_DAYS.legss.focus = '3 tri-sets · 3 rounds + sandbag finisher · ~50 min';
   STR_DAYS.legss.strength = LEG_TRI;
-  PROGS = { crossfit: { days: DAYS, order: DAY_ORDER }, hiit: { days: HIIT_DAYS, order: ['h1', 'h2', 'h3', 'h4'] }, strength: { days: STR_DAYS, order: ['chest', 'back', 'legss', 'shoulders', 's3'] }, combos: { days: COMBO_DAYS, order: ['cmb1', 'cchest', 'cback', 'cbi', 'ctri', 'clegs', 'csho', 'cglute'] }, extras: { days: EXTRA_DAYS, order: ['xch1', 'xch2', 'xbk1', 'xbb1', 'xbb2', 'xbt1', 'xbt2', 'xbt3', 'xl1', 'xl2', 'xg1', 'xc1'] } };
+  PROGS = { crossfit: { days: DAYS, order: DAY_ORDER }, hiit: { days: HIIT_DAYS, order: ['h1', 'h2', 'h3', 'h4'] }, strength: { days: STR_DAYS, order: ['chest', 'back', 'legss', 'shoulders', 's3'] }, combos: { days: COMBO_DAYS, order: ['cmb1', 'cchest', 'cback', 'cbi', 'ctri', 'clegs', 'csho', 'cglute'] }, extras: { days: EXTRA_DAYS, order: ['xch1', 'xch2', 'xbk1', 'xbb1', 'xbb2', 'xbt1', 'xbt2', 'xbt3', 'xl1', 'xl2', 'xg1', 'xc1'] }, yard: { days: YARD_DAYS, order: ['yd1', 'yd2', 'yd3', 'yd4', 'yd5', 'yd6', 'yd7', 'yd8', 'yd9', 'yd10', 'yd11', 'yd12'] }, complex: { days: COMPLEX_DAYS, order: ['cx1', 'cx2', 'cx3', 'cx4', 'cx5', 'cx6', 'cx7', 'cx8'] } };
 }
 function useProg(p) { CUR = p; DAYS = PROGS[p].days; DAY_ORDER = PROGS[p].order; }
 function renderProgs() {
   var h = '';
-  ['crossfit', 'hiit', 'strength', 'combos', 'extras'].forEach(function (p) { h += '<button class="prog' + (CUR === p ? ' active' : '') + '" data-pg="' + p + '">' + PROG_META[p][0] + '<small>' + PROG_META[p][1] + '</small></button>'; });
+  ['crossfit', 'hiit', 'strength', 'combos', 'extras', 'yard', 'complex'].forEach(function (p) { h += '<button class="prog' + (CUR === p ? ' active' : '') + '" data-pg="' + p + '">' + PROG_META[p][0] + '<small>' + PROG_META[p][1] + '</small></button>'; });
   el('progs').innerHTML = h;
   Array.prototype.forEach.call(document.querySelectorAll('.prog'), function (b) { b.onclick = function () { switchProg(b.getAttribute('data-pg')); }; });
 }
@@ -1023,7 +1213,7 @@ function planSets(L) {
   return t + wt;
 }
 function liftGroups(L) {
-  var out = [], cn = 0, combo = CUR === 'combos' || CUR === 'extras';
+  var out = [], cn = 0, combo = CUR === 'combos' || CUR === 'extras' || CUR === 'complex';
   for (var i = 0; i < L.length;) {
     var j = i + 1;
     while (j < L.length && ((L[i].ss && L[j].ss === L[i].ss) || /go straight to/i.test(L[j - 1].note || '') || (combo && L[j - 1].sets && L[j - 1].sets[0] && L[j - 1].sets[0].rest === 0))) j++;
@@ -1043,7 +1233,7 @@ function planFor(d) {
     var groups = liftGroups(L).map(function (G) {
       return { lab: G.lab, sub: G.rounds ? G.rounds + ' rounds, back-to-back' : '', items: L.slice(G.s, G.e).map(function (x) { return [x.lift, '', planSets(x)]; }) };
     });
-    sec.push({ t: CUR === 'combos' || CUR === 'extras' ? '🔗 Combos' : '🏋️ Strength', groups: groups });
+    sec.push({ t: CUR === 'complex' ? '⛓️ Complex' : CUR === 'combos' || CUR === 'extras' ? '🔗 Combos' : '🏋️ Strength', groups: groups });
   }
   if (wodItems(d.wod).length) sec.push({ t: PROG_META[CUR][2], groups: [{ lab: d.wod.name || '', sub: '', items: wodItems(d.wod).map(function (m) { return [m.n, m.d || '', m.r || '']; }) }] });
   if ((d.cooldown || []).length) sec.push({ t: '🧘 Cool-down', groups: [{ items: d.cooldown.map(function (m) { return [m.n, m.d || '', fmt(m.t)]; }) }] });
@@ -1536,6 +1726,11 @@ var POSES = {
 };
 function figKey(name) {
   var n = String(name || '').toLowerCase(), has = function (s) { return n.indexOf(s) >= 0; };
+  if (has('toe tap')) return 'crunch';
+  if (has('knee drive')) return 'kneeraise';
+  if (has('halo')) return 'circles';
+  if (has('rollout')) return 'plank';
+  if (has('kb hold')) return 'bearhold';
   if (has('jump squat')) return 'jumpsq';
   if (has('box jump') || has('vertical jump') || has('tuck jump')) return 'jumpsq';
   if (has('rack pull')) return 'deadlift';
@@ -2503,7 +2698,7 @@ function dayRow(k) {
   if (CS.pick === k) {
     var pp = CS.pickP || CUR;
     h += '<div class="cpick"><div class="chips">';
-    ['crossfit', 'hiit', 'strength', 'combos', 'extras'].forEach(function (p) { h += '<button class="chip' + (pp === p ? ' on' : '') + '" onclick="CS.pickP=\'' + p + '\';renderCal()">' + PROG_META[p][0] + '</button>'; });
+    ['crossfit', 'hiit', 'strength', 'combos', 'extras', 'yard', 'complex'].forEach(function (p) { h += '<button class="chip' + (pp === p ? ' on' : '') + '" onclick="CS.pickP=\'' + p + '\';renderCal()">' + PROG_META[p][0] + '</button>'; });
     h += '</div><div class="cdays">';
     PROGS[pp].order.forEach(function (dk) { var D = PROGS[pp].days[dk]; if (!D) return; var on = pl && pl.p === pp && pl.d === dk; h += '<button class="' + (on ? 'on' : '') + '" onclick="calSet(\'' + k + '\',{p:\'' + pp + '\',d:\'' + dk + '\'})">' + esc(D.title || D.short) + '<small>' + esc((D.focus || '').split('·')[0]) + '</small></button>'; });
     h += '<button onclick="calSet(\'' + k + '\',{rest:1})">😴 Rest day<small>no workout</small></button>';
@@ -2564,7 +2759,7 @@ function applyProg(v) {
     if (o && o.progs) {
       PROGS = o.progs;
       if ((o.strv || 0) < 4) PROGS.strength = def.strength;
-      ['crossfit', 'hiit', 'strength', 'combos', 'extras'].forEach(function (p) { if (!PROGS[p] || !PROGS[p].order || !PROGS[p].order.length) PROGS[p] = def[p]; });
+      ['crossfit', 'hiit', 'strength', 'combos', 'extras', 'yard', 'complex'].forEach(function (p) { if (!PROGS[p] || !PROGS[p].order || !PROGS[p].order.length) PROGS[p] = def[p]; });
       useProg(PROGS[o.cur] ? o.cur : 'crossfit'); return true;
     }
     if (o && o.days && o.order && o.order.length) {
