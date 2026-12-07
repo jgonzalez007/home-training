@@ -12,6 +12,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <style>
+.grpbar{margin-bottom:10px}.gsrch{width:100%;border:1px solid #cfd3dc;border-radius:10px;padding:8px 10px;font-size:14px;margin-bottom:6px;background:#fff}.bchips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}.bchip{border:1px solid #cfd3dc;background:#fff;border-radius:16px;padding:6px 12px;font-size:13px;font-weight:600;white-space:nowrap;cursor:pointer;color:#333}.bchip.on{background:#1a1a2e;color:#fff;border-color:#1a1a2e}.bchip small{opacity:.6;margin-left:3px}.gres{background:#fff;border-radius:10px;box-shadow:0 1px 3px rgba(0,0,0,.12);margin-bottom:6px;overflow:hidden}.gres button{display:block;width:100%;text-align:left;border:0;border-top:1px solid #eee;background:#fff;padding:9px 12px;font-size:13px;cursor:pointer}.gres button:first-child{border-top:0}.gres small{color:#7a8091;display:block}.cntb{display:inline-block;background:#e8f6ec;color:#1b7a3a;font-weight:700;font-size:11px;border-radius:10px;padding:1px 7px;margin-left:6px;vertical-align:middle}.favb{border:0;background:none;font-size:18px;cursor:pointer;padding:0 4px;color:#c9ccd4}.favb.on{color:#e0a800}
   * { margin: 0; padding: 0; box-sizing: border-box; }
   body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f0f2f5; color: #1a1a2e; min-height: 100vh; }
   .container { max-width: 760px; margin: 0 auto; padding: 16px; }
@@ -211,9 +212,10 @@
   <div class="header">
     <h1>Home Training <button class="btn ghost" id="editBtn" style="vertical-align:middle;font-size:13px;padding:6px 12px">✏️ Edit</button> <button class="btn ghost" id="calBtn" onclick="openCal()" style="vertical-align:middle;font-size:13px;padding:6px 12px">📅 Calendar</button></h1>
     <p>Pick a program, a day, then a section. Timers beep at 3‑2‑1 (turn your volume on).</p>
-    <button class="btn ghost" id="updBtn" onclick="forceUpdate(this)" style="margin-top:8px;font-size:12px;padding:5px 12px">🔄 Update app</button> <span class="small">v16 · Dec 6</span>
+    <button class="btn ghost" id="updBtn" onclick="forceUpdate(this)" style="margin-top:8px;font-size:12px;padding:5px 12px">🔄 Update app</button> <span class="small">v17 · Dec 7</span> <a href="classic.html" class="small" style="margin-left:6px">Classic menu (backup)</a>
   </div>
   <div class="progs" id="progs"></div>
+  <div class="grpbar" id="grpbar"></div>
   <div class="days" id="days"></div>
   <div class="status-bar">
     <div><div class="name" id="dayName"></div><div class="small" style="color:#bbb" id="dayFocus"></div></div>
@@ -1115,6 +1117,91 @@ function initProgs() {
   PROGS = { crossfit: { days: DAYS, order: DAY_ORDER }, hiit: { days: HIIT_DAYS, order: ['h1', 'h2', 'h3', 'h4'] }, strength: { days: STR_DAYS, order: ['chest', 'back', 'legss', 'shoulders', 's3'] }, combos: { days: COMBO_DAYS, order: ['cmb1', 'cchest', 'cback', 'cbi', 'ctri', 'clegs', 'csho', 'cglute'] }, extras: { days: EXTRA_DAYS, order: ['xch1', 'xch2', 'xbk1', 'xbb1', 'xbb2', 'xbt1', 'xbt2', 'xbt3', 'xl1', 'xl2', 'xg1', 'xc1', 'xf1', 'xf2', 'xf3', 'xf4', 'xf5', 'xf6'] }, yard: { days: YARD_DAYS, order: ['yd1', 'yd2', 'yd3', 'yd4', 'yd5', 'yd6', 'yd7', 'yd8', 'yd9', 'yd10', 'yd11', 'yd12'] }, complex: { days: COMPLEX_DAYS, order: ['cx1', 'cx2', 'cx3', 'cx4', 'cx5', 'cx6', 'cx7', 'cx8'] } };
 }
 function useProg(p) { CUR = p; DAYS = PROGS[p].days; DAY_ORDER = PROGS[p].order; }
+// ---------- BODY BODY_GRPS, COUNTERS, FAVORITES, SEARCH (Quill, v17) ----------
+var BODY_GRPS = ['Legs', 'Back', 'Chest', 'Shoulders', 'Arms', 'Core', 'Full body'];
+var GRP_OVR = { tue: ['Chest', 'Shoulders', 'Arms'], thu: ['Full body'], fri: ['Back', 'Core'], sat: ['Full body'], h1: ['Full body'], h2: ['Full body'], h3: ['Full body'], h4: ['Full body'], s3: ['Full body'], cmb1: ['Chest', 'Arms'], xf3: ['Core'], xf4: ['Full body'], yd1: ['Chest', 'Arms'], yd2: ['Chest'], yd3: ['Chest', 'Arms'], yd10: ['Full body'], yd11: ['Chest', 'Core'], yd12: ['Full body'] };
+function wGroups(p, k) {
+  var D = PROGS[p] && PROGS[p].days[k]; if (!D) return ['Full body'];
+  if (GRP_OVR[k] && (p !== 'complex')) return GRP_OVR[k];
+  if (p === 'complex' || p === 'hiit') return ['Full body'];
+  var t = String((D.title || '') + ' ' + (D.short || '')).toLowerCase().replace(/^[^·]*· /, ''), g = [];
+  if (/\blegs?\b|squat|glute|jefferson|lunge/.test(t)) g.push('Legs');
+  if (/\bback\b|\bpull\b/.test(t)) g.push('Back');
+  if (/chest|bench|push/.test(t)) g.push('Chest');
+  if (/shoulder|trap/.test(t)) g.push('Shoulders');
+  if (/bicep|tricep|\barms?\b|\bbi\b|\btri\b/.test(t)) g.push('Arms');
+  if (/\bcore\b|\babs\b|grindpa/.test(t)) g.push('Core');
+  return g.length ? g : ['Full body'];
+}
+var CNT = { ex: {}, wk: {} }, FAV = {}, GSEL = {}, GQ = '';
+try { CNT = JSON.parse(localStorage.getItem('hcf_cnt')) || CNT; FAV = JSON.parse(localStorage.getItem('hcf_fav')) || {}; GSEL = JSON.parse(localStorage.getItem('hcf_gsel')) || {}; } catch (e) {}
+function saveGrp() { try { localStorage.setItem('hcf_cnt', JSON.stringify(CNT)); localStorage.setItem('hcf_fav', JSON.stringify(FAV)); localStorage.setItem('hcf_gsel', JSON.stringify(GSEL)); } catch (e) {} }
+function exKey(n) { return String(n || '').toLowerCase().replace(/\s+/g, ' ').trim(); }
+function exCount(n) { var c = CNT.ex[exKey(n)]; return c ? c.n : 0; }
+function cntBadge(n) { var c = exCount(n); return '<span class="cntb">' + c + '×</span>'; }
+function dayMoves(d) {
+  var o = [], seen = {};
+  (d.strength || []).forEach(function (L) { if (L.lift && !seen[exKey(L.lift)]) { seen[exKey(L.lift)] = 1; o.push(L.lift); } });
+  wodItems(d.wod).forEach(function (m) { if (m.n && !seen[exKey(m.n)]) { seen[exKey(m.n)] = 1; o.push(m.n); } });
+  return o;
+}
+function countWorkout() {
+  var d = DAYS[S.day]; if (!d || S.counted === CUR + ':' + S.day) return 0;
+  var now = ymd(new Date()), mv = dayMoves(d);
+  mv.forEach(function (n) { var k = exKey(n), c = CNT.ex[k] || (CNT.ex[k] = { n: 0 }); c.n++; c.last = now; });
+  var wk = CUR + ':' + S.day, w = CNT.wk[wk] || (CNT.wk[wk] = { n: 0 }); w.n++; w.last = now;
+  S.counted = CUR + ':' + S.day; saveGrp(); return mv.length;
+}
+function ago(ds) { if (!ds) return ''; var d = Math.round((new Date(ymd(new Date())) - new Date(ds)) / 864e5); return d <= 0 ? 'today' : d === 1 ? 'yesterday' : d + 'd ago'; }
+function groupCounts() {
+  var o = { Favorites: 0 };
+  BODY_GRPS.forEach(function (g) { o[g] = 0; });
+  DAY_ORDER.forEach(function (k) { wGroups(CUR, k).forEach(function (g) { o[g]++; }); if (FAV[CUR + ':' + k]) o.Favorites++; });
+  return o;
+}
+function curGroup() {
+  var c = groupCounts(), g = GSEL[CUR];
+  if (g && (g === 'All' || (c[g] || 0) > 0)) return g;
+  var dg = S.day && DAYS[S.day] ? wGroups(CUR, S.day)[0] : null;
+  return dg || 'All';
+}
+function visibleDays() {
+  var g = curGroup();
+  if (EDIT || g === 'All') return DAY_ORDER;
+  if (g === 'Favorites') return DAY_ORDER.filter(function (k) { return FAV[CUR + ':' + k]; });
+  return DAY_ORDER.filter(function (k) { return wGroups(CUR, k).indexOf(g) >= 0; });
+}
+function searchHits(q) {
+  q = q.toLowerCase().trim(); var out = [];
+  if (q.length < 2) return out;
+  Object.keys(PROGS).forEach(function (p) {
+    PROGS[p].order.forEach(function (k) {
+      var D = PROGS[p].days[k]; if (!D) return;
+      var hit = String(D.title).toLowerCase().indexOf(q) >= 0, mv = '';
+      dayMoves(D).forEach(function (n) { if (!hit && n.toLowerCase().indexOf(q) >= 0) { hit = true; mv = n; } });
+      if (hit) out.push({ p: p, k: k, t: D.title, mv: mv });
+    });
+  });
+  return out.slice(0, 12);
+}
+function renderGroups() {
+  var box = el('grpbar'); if (!box) return;
+  var c = groupCounts(), g = curGroup(), h = '<input class="gsrch" id="gq" placeholder="🔍 Search a move or workout (e.g. landmine)" value="' + esc(GQ) + '">';
+  if (GQ.trim().length >= 2) {
+    var hits = searchHits(GQ);
+    h += '<div class="gres">' + (hits.length ? hits.map(function (x, i) { return '<button data-hit="' + i + '">' + esc(x.t) + '<small>' + esc(PROG_META[x.p][0]) + (x.mv ? ' · has ' + esc(x.mv) : '') + '</small></button>'; }).join('') : '<button disabled>No match</button>') + '</div>';
+  }
+  h += '<div class="bchips">';
+  var list = ['All'].concat(BODY_GRPS.filter(function (x) { return c[x] > 0; }));
+  if (c.Favorites > 0 || g === 'Favorites') list.push('Favorites');
+  list.forEach(function (x) { h += '<span class="bchip' + (g === x ? ' on' : '') + '" data-g="' + x + '">' + (x === 'Favorites' ? '⭐ ' : '') + x + '<small>' + (x === 'All' ? DAY_ORDER.length : c[x]) + '</small></span>'; });
+  h += '</div>';
+  box.innerHTML = h;
+  var q = el('gq'); q.oninput = function () { GQ = this.value; var pos = this.selectionStart; renderGroups(); var n = el('gq'); n.focus(); try { n.setSelectionRange(pos, pos); } catch (e) {} };
+  Array.prototype.forEach.call(box.querySelectorAll('.bchip'), function (b) { b.onclick = function () { GSEL[CUR] = b.getAttribute('data-g'); saveGrp(); var v = visibleDays(); renderGroups(); if (v.length && v.indexOf(S.day) < 0) selectDay(v[0]); else renderDays(); }; });
+  if (GQ.trim().length >= 2) { var hs = searchHits(GQ); Array.prototype.forEach.call(box.querySelectorAll('[data-hit]'), function (b) { b.onclick = function () { var x = hs[+b.getAttribute('data-hit')]; GQ = ''; if (x.p !== CUR) { stopLoop(); useProg(x.p); renderProgs(); saveProg(); } GSEL[x.p] = 'All'; saveGrp(); selectDay(x.k); }; }); }
+}
+function toggleFav(k) { var key = CUR + ':' + k; if (FAV[key]) delete FAV[key]; else FAV[key] = 1; saveGrp(); renderGroups(); renderDays(); }
 function renderProgs() {
   var h = '';
   ['crossfit', 'hiit', 'strength', 'combos', 'extras', 'yard', 'complex'].forEach(function (p) { h += '<button class="prog' + (CUR === p ? ' active' : '') + '" data-pg="' + p + '">' + PROG_META[p][0] + '<small>' + PROG_META[p][1] + '</small></button>'; });
@@ -1122,7 +1209,7 @@ function renderProgs() {
   Array.prototype.forEach.call(document.querySelectorAll('.prog'), function (b) { b.onclick = function () { switchProg(b.getAttribute('data-pg')); }; });
 }
 function switchProg(p) {
-  if (p === CUR) return; stopLoop(); useProg(p); renderProgs(); saveProg();
+  if (p === CUR) return; stopLoop(); useProg(p); GQ = ''; renderProgs(); saveProg();
   selectDay(PROGS[p].last && DAYS[PROGS[p].last] ? PROGS[p].last : DAY_ORDER[0]);
 }
 
@@ -1151,7 +1238,7 @@ var S = { day: null, tab: 'warmup', sess: 0, sessOn: false, done: {}, log: {} };
 var loop = null;       // per-section interval
 var runner = null;     // per-section state
 
-function freshDayState() { S.sess = 0; S.sessOn = false; S.done = {}; S.log = { weights: {}, wod: null, notes: '' }; }
+function freshDayState() { S.counted = null; S.sess = 0; S.sessOn = false; S.done = {}; S.log = { weights: {}, wod: null, notes: '' }; }
 
 setInterval(function () {
   if (S.sessOn) { S.sess++; el('sessClock').textContent = fmt(S.sess); if (S.sess % 60 === 0) calLog(); }
@@ -1301,7 +1388,7 @@ function renderPlan() {
   var body = sec.map(function (s) {
     return '<div class="psec"><div class="pst">' + s.t + '</div>' + s.groups.map(function (g) {
       if (g.lab) gc++;
-      var rows = g.items.map(function (x) { n++; return '<div class="pit"><span class="pn">' + esc(x[0]) + (x[1] ? '<small>' + esc(x[1]) + '</small>' : '') + '</span><span class="pr">' + esc(x[2]) + '</span></div>'; }).join('');
+      var rows = g.items.map(function (x) { n++; return '<div class="pit"><span class="pn">' + esc(x[0]) + (/Warm|Cool/.test(s.t) ? '' : cntBadge(x[0])) + (x[1] ? '<small>' + esc(x[1]) + '</small>' : '') + '</span><span class="pr">' + esc(x[2]) + '</span></div>'; }).join('');
       return g.lab ? '<div class="pgrp"><div class="pgl">' + esc(g.lab) + (g.sub ? ' <small>' + esc(g.sub) + '</small>' : '') + '</div>' + rows + '</div>' : rows;
     }).join('') + '</div>';
   }).join('');
@@ -1312,10 +1399,10 @@ function renderPlan() {
 // ---------- DAY + TABS ----------
 function renderDays() {
   var h = '';
-  DAY_ORDER.forEach(function (k) {
-    var d = DAYS[k];
-    h += '<button class="day' + (S.day === k ? ' active' : '') + '" data-d="' + k + '">' + d.short +
-      '<small>' + (d.title.split('· ')[1] || '') + (d.optional ? '*' : '') + '</small></button>';
+  visibleDays().forEach(function (k) {
+    var d = DAYS[k], w = CNT.wk[CUR + ':' + k];
+    h += '<button class="day' + (S.day === k ? ' active' : '') + '" data-d="' + k + '">' + (FAV[CUR + ':' + k] ? '⭐ ' : '') + d.short +
+      '<small>' + (d.title.split('· ')[1] || '') + (d.optional ? '*' : '') + '</small>' + (w ? '<small>done ' + w.n + '× · ' + ago(w.last) + '</small>' : '') + '</button>';
   });
   if (EDIT) h += '<button class="day addday" id="addDayBtn">+ Day<small>add one</small></button>';
   el('days').innerHTML = h;
@@ -1323,12 +1410,14 @@ function renderDays() {
     b.onclick = function () { selectDay(b.getAttribute('data-d')); };
   });
   if (el('addDayBtn')) el('addDayBtn').onclick = addDay;
+  var fb = el('favToggle'); if (!fb && S.day && !EDIT) { var f = document.createElement('button'); f.id = 'favToggle'; f.className = 'btn ghost'; f.style.cssText = 'font-size:12px;padding:4px 10px;margin:-4px 0 8px'; el('days').insertAdjacentElement('afterend', f); fb = f; fb.onclick = function () { toggleFav(S.day); }; }
+  if (fb) fb.textContent = FAV[CUR + ':' + S.day] ? '⭐ Favorite (tap to remove)' : '☆ Add to favorites';
 }
 function selectDay(k) {
     stopLoop(); S.day = k; freshDayState(); if (PROGS && PROGS[CUR]) PROGS[CUR].last = k;
   el('sessClock').textContent = '00:00'; el('sessBtn').textContent = 'Start';
   el('dayName').textContent = DAYS[k].title; el('dayFocus').textContent = DAYS[k].focus;
-  renderDays(); selectTab('warmup'); renderCalBar();
+  renderGroups(); renderDays(); selectTab('warmup'); renderCalBar();
 }
 function tabList() {
   var d = DAYS[S.day], t = [['warmup', '🔥 Warm-up']];
@@ -1443,7 +1532,7 @@ function renderStrength() {
     if (grp) {
       var ws = L.sets.filter(function (z) { return !/^(ramp|warm)/i.test(z.l || ''); }), rp = ws.map(function (z) { return z.reps; });
       var rps = rp.length && rp.every(function (z) { return z === rp[0]; }) ? rp[0] + ' reps' : rp.join('/') + ' reps', w0 = ws[0] ? (ws[0].w === 'work' ? '' : ws[0].w) : '';
-      h += '<div class="card ssc mc"><h2 class="lh">' + fig(L.lift, 'th') + '<span>' + tag + esc(L.lift) + '<small class="mcs">' + esc(rps + (w0 ? ' · ' + w0 : '')) + '</small></span>' + swapBtn('strength.' + li) + '</h2><div class="cue"><b>Form:</b> ' + esc(L.cue) + '</div>' +
+      h += '<div class="card ssc mc"><h2 class="lh">' + fig(L.lift, 'th') + '<span>' + tag + esc(L.lift) + cntBadge(L.lift) + '<small class="mcs">' + esc(rps + (w0 ? ' · ' + w0 : '')) + '</small></span>' + swapBtn('strength.' + li) + '</h2><div class="cue"><b>Form:</b> ' + esc(L.cue) + '</div>' +
         '<div class="mcrow"><input type="number" id="w' + li + '" placeholder="lb used" value="' + (S.log.weights[L.lift] || '') + '"><div class="rchips">';
       L.sets.forEach(function (z, si) { k = idx[li + '.' + si]; h += '<span class="rchip" data-b="rchip" id="st' + k + '">' + (/^(ramp|warm)/i.test(z.l || '') ? 'W' : 'R' + (si + 1 - (L.sets.length - ws.length))) + '</span>'; });
       h += '</div></div></div>';
@@ -1716,7 +1805,8 @@ function renderSummary() {
   el('save').onclick = function () {
     S.sessOn = false; el('sessBtn').textContent = 'Resume';
     var line = resultText(); var hs = store('hist_' + S.day) || []; hs.push(line); store('hist_' + S.day, hs.slice(-12));
-    markDone('summary'); renderSummary(); goBeep();
+    var nm = countWorkout(); markDone('summary'); renderSummary(); goBeep(); renderDays();
+    if (nm) { var cp2 = el('cpd'); if (cp2) cp2.innerHTML = '<span class="copied">Counted +1 on ' + nm + ' moves ✓</span>'; }
   };
   el('copy').onclick = function () {
     var t = 'My workout results: ' + resultText();
