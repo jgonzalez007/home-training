@@ -857,6 +857,49 @@ var EXTRA_DAYS = {
       CB('Crunch (hands behind head)', 'A', 'All the way up — do not pull the neck.', '12', 'Bodyweight', 0, 'Go straight to: Twist crunch.'),
       CB('Twist crunch', 'B', 'Rotate each rep, elbow to the opposite knee.', '12', 'Bodyweight', 0, 'Go straight to: Straight crunch.'),
       CB('Straight crunch', 'C', 'Arms straight, shoulders off the floor, do not stop.', '12', 'Bodyweight', 75, 'Then rest 75 s.', true)
+    ], wod: null, cooldown: cp(CD_GEN) },
+  xf1: { short: 'Legs LM 1', title: 'Extras · Legs — landmine combo 1', focus: 'From your saved reels · 3 combos · back-to-back · 3 rounds · ~40 min',
+    warmup: cp(WU_GEN),
+    strength: [
+      CB('Landmine goblet squat', 'A', 'Hold the bar end at the chest, sit deep, stand tall.', '12', '25–45 lb plates on the bar', 0, 'Go straight to: Landmine alternating lateral lunge.'),
+      CB('Landmine alternating lateral lunge', 'A', 'Big step to the side, sit back on that hip, other leg straight.', '10 / side', 'same load', 0, 'Go straight to: Landmine reverse lunge.'),
+      CB('Landmine reverse lunge', 'A', 'Step back, knee kisses the floor, drive through the front heel.', '10 / leg', 'same load', 90, 'Then rest 90 s.', true),
+      CB('Landmine deadlift', 'B', 'Hinge, flat back, push the floor away.', '10', '45–70 lb total', 0, 'Go straight to: Stiff single-leg Romanian deadlift.'),
+      CB('Stiff single-leg Romanian deadlift', 'B', 'Soft knee, hips back, reach long. Hold a bell or DB.', '8 / leg', '20–35 lb', 0, 'Go straight to: Glute bridge.'),
+      CB('Glute bridge', 'B', 'Floor version of the hip thrust: squeeze the glutes 2 s at the top.', '15', 'Bar across the hips or bodyweight', 90, 'Then rest 90 s.', true)
+    ], wod: null, cooldown: cp(CD_GEN) },
+  xf2: { short: 'Legs LM 2', title: 'Extras · Legs — landmine combo 2', focus: 'From your saved reels · 3 combos · back-to-back · 3 rounds · ~40 min',
+    warmup: cp(WU_GEN),
+    strength: [
+      CB('Landmine hack squat', 'A', 'Back to the bar, hold it at the chest, heels down, knees track the toes.', '12', '25–45 lb plates', 0, 'Go straight to: Landmine curtsy lunge.'),
+      CB('Landmine curtsy lunge', 'A', 'Step behind and across, torso tall, front knee stays over the foot.', '10 / leg', 'same load', 0, 'Go straight to: Landmine lateral lunge.'),
+      CB('Landmine lateral lunge', 'A', 'Step wide, sit into the hip, push back to the middle.', '10 / side', 'same load', 90, 'Then rest 90 s.', true),
+      CB('Landmine deficit deadlift', 'B', 'Stand on 10–25 lb plates, hinge deep, flat back.', '10', '45–70 lb total', 0, 'Go straight to: Deficit single-leg Romanian deadlift.'),
+      CB('Deficit single-leg Romanian deadlift', 'B', 'Stand on a plate, hips back, reach for the floor, control the way up.', '8 / leg', 'bar or 20–30 lb', 90, 'Then rest 90 s.', true),
+      CB('Front lunge to reverse lunge (KB transfer)', 'C', 'Lunge forward, return, lunge back, pass the bell hand to hand.', '8 / leg', '25–35 lb kettlebell', 75, 'Then rest 75 s.', true)
+    ], wod: null, cooldown: cp(CD_GEN) },
+  xf3: { short: 'Core LM', title: 'Extras · Core — landmine combo', focus: 'From your saved reels · 3 moves · back-to-back · 3 rounds · ~30 min',
+    warmup: cp(WU_GEN),
+    strength: [
+      CB('Half-kneeling landmine rotational press', 'A', 'Inside knee down, rotate and press the bar end up, ribs down.', '8 / side', '25–45 lb', 0, 'Go straight to: Landmine chop.'),
+      CB('Landmine chop', 'B', 'Swing the bar end from hip to opposite shoulder, hips turn with it.', '10 / side', 'same load', 0, 'Go straight to: Push-up rollout.'),
+      CB('Push-up rollout', 'C', 'Push-up, then roll the bar out and back with a tight belly. Shorten the range if the low back sags.', '8', 'Bar with 10 lb plates', 75, 'Then rest 75 s.', true)
+    ], wod: null, cooldown: cp(CD_GEN) },
+  xf4: { short: 'Full DB', title: 'Extras · Full body — 20-minute DB circuit', focus: 'From your saved reels · 5 moves in a row · 3-4 rounds · ~20-30 min',
+    warmup: cp(WU_GEN),
+    strength: [
+      CB('Side squat to U-raise', 'A', 'Wide step, sit, then raise the DBs in a U-shape to shoulder height.', '10', '15–25 lb each hand', 0, 'Go straight to: Front squat halo.'),
+      CB('Front squat halo', 'A', 'One DB at the chest, squat, then circle it around the head.', '10', '30–40 lb', 0, 'Go straight to: Chainsaw row.'),
+      CB('Chainsaw row', 'A', 'Hinge, row one DB up like starting a chainsaw, alternate arms fast.', '10 / arm', '25–40 lb', 0, 'Go straight to: Sumo squat.'),
+      CB('Sumo squat', 'A', 'Wide stance, toes out, DB between the legs, chest up.', '12', '40–50 lb', 0, 'Go straight to: Side lunge to DB row.'),
+      CB('Side lunge to DB row', 'A', 'Side lunge, then row the DB across the body to the opposite hip.', '10 / side', '20–30 lb', 120, 'Then rest 2 min.', true)
+    ], wod: null, cooldown: cp(CD_GEN) },
+  xf5: { short: 'Back mix', title: 'Extras · Back — row, pullover, low back', focus: 'From your saved reels · 3 moves · back-to-back · 3 rounds · ~30 min',
+    warmup: cp(WU_GEN),
+    strength: [
+      CB('Bent-over barbell row', 'A', 'Floor-friendly version of the chest-supported row: hinge, elbows to the hips, squeeze.', '10', 'Bar + 25–45 lb', 0, 'Go straight to: Floor DB pullover.'),
+      CB('Floor DB pullover', 'B', 'Lie on the floor, DB in both hands, arc it overhead slowly. Skip it if the shoulders complain.', '12', '25–40 lb', 0, 'Go straight to: Low back raise (back extension).'),
+      CB('Low back raise (back extension)', 'C', 'Face down, light DB at the chest, lift with control, 1 s pause at the top.', '14', '10–20 lb', 75, 'Then rest 75 s.', true)
     ], wod: null, cooldown: cp(CD_GEN) }
 };
 
@@ -1056,7 +1099,7 @@ function initProgs() {
   STR_DAYS.legss = DAYS.legss; delete DAYS.legss;
   STR_DAYS.legss.short = 'Legs'; STR_DAYS.legss.title = 'Strength · Legs tri-sets'; STR_DAYS.legss.focus = '3 tri-sets · 3 rounds + sandbag finisher · ~50 min';
   STR_DAYS.legss.strength = LEG_TRI;
-  PROGS = { crossfit: { days: DAYS, order: DAY_ORDER }, hiit: { days: HIIT_DAYS, order: ['h1', 'h2', 'h3', 'h4'] }, strength: { days: STR_DAYS, order: ['chest', 'back', 'legss', 'shoulders', 's3'] }, combos: { days: COMBO_DAYS, order: ['cmb1', 'cchest', 'cback', 'cbi', 'ctri', 'clegs', 'csho', 'cglute'] }, extras: { days: EXTRA_DAYS, order: ['xch1', 'xch2', 'xbk1', 'xbb1', 'xbb2', 'xbt1', 'xbt2', 'xbt3', 'xl1', 'xl2', 'xg1', 'xc1'] }, yard: { days: YARD_DAYS, order: ['yd1', 'yd2', 'yd3', 'yd4', 'yd5', 'yd6', 'yd7', 'yd8', 'yd9', 'yd10', 'yd11', 'yd12'] }, complex: { days: COMPLEX_DAYS, order: ['cx1', 'cx2', 'cx3', 'cx4', 'cx5', 'cx6', 'cx7', 'cx8'] } };
+  PROGS = { crossfit: { days: DAYS, order: DAY_ORDER }, hiit: { days: HIIT_DAYS, order: ['h1', 'h2', 'h3', 'h4'] }, strength: { days: STR_DAYS, order: ['chest', 'back', 'legss', 'shoulders', 's3'] }, combos: { days: COMBO_DAYS, order: ['cmb1', 'cchest', 'cback', 'cbi', 'ctri', 'clegs', 'csho', 'cglute'] }, extras: { days: EXTRA_DAYS, order: ['xch1', 'xch2', 'xbk1', 'xbb1', 'xbb2', 'xbt1', 'xbt2', 'xbt3', 'xl1', 'xl2', 'xg1', 'xc1', 'xf1', 'xf2', 'xf3', 'xf4', 'xf5'] }, yard: { days: YARD_DAYS, order: ['yd1', 'yd2', 'yd3', 'yd4', 'yd5', 'yd6', 'yd7', 'yd8', 'yd9', 'yd10', 'yd11', 'yd12'] }, complex: { days: COMPLEX_DAYS, order: ['cx1', 'cx2', 'cx3', 'cx4', 'cx5', 'cx6', 'cx7', 'cx8'] } };
 }
 function useProg(p) { CUR = p; DAYS = PROGS[p].days; DAY_ORDER = PROGS[p].order; }
 function renderProgs() {
@@ -1764,6 +1807,9 @@ function figKey(name) {
   if (has('twist')) return 'twist';
   if (has('cross-body') || has('cross body')) return 'bic';
   if (has('thruster')) return 'thruster';
+  if (has('pullover')) return 'hollow';
+  if (has('landmine') && (has('lunge') || has('curtsy'))) return 'lunge';
+  if (has('landmine') && has('deadlift')) return 'deadlift';
   if (has('landmine') && has('squat')) return 'lmsquat';
   if (has('landmine') && has('press')) return 'lmpress';
   if (has('landmine')) return 'lmrot';
@@ -2760,6 +2806,7 @@ function applyProg(v) {
       PROGS = o.progs;
       if ((o.strv || 0) < 4) PROGS.strength = def.strength;
       ['crossfit', 'hiit', 'strength', 'combos', 'extras', 'yard', 'complex'].forEach(function (p) { if (!PROGS[p] || !PROGS[p].order || !PROGS[p].order.length) PROGS[p] = def[p]; });
+      ['xf1', 'xf2', 'xf3', 'xf4', 'xf5'].forEach(function (k) { if (PROGS.extras && PROGS.extras.days && !PROGS.extras.days[k] && def.extras.days[k]) { PROGS.extras.days[k] = def.extras.days[k]; PROGS.extras.order.push(k); } });
       useProg(PROGS[o.cur] ? o.cur : 'crossfit'); return true;
     }
     if (o && o.days && o.order && o.order.length) {
