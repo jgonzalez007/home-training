@@ -2784,6 +2784,13 @@ function loadHist(v) { try { if (v) HIST = typeof v === 'string' ? JSON.parse(v)
   var map = { 1: 'mon', 2: 'tue', 4: 'thu', 5: 'fri', 6: 'sat' };
   function pick() { var tp = CAL[ymd(new Date())] && CAL[ymd(new Date())].plan; if (tp && tp.p === CUR && DAYS[tp.d]) return tp.d; var l = PROGS[CUR].last; if (l && DAYS[l]) return l; var k = map[new Date().getDay()]; return DAYS[k] ? k : DAY_ORDER[0]; }
   try { applyProg(localStorage.getItem('hcf_program')); loadHist(localStorage.getItem('hcf_hist')); loadCal(localStorage.getItem('hcf_cal')); } catch (e) {}
+  try { // Quill plan: week of 2026-12-07 (seeded once; later edits in the calendar are kept)
+    if (!localStorage.getItem('hcf_seed_w50')) {
+      var SEED = { '2026-12-07': { p: 'combos', d: 'clegs' }, '2026-12-08': { p: 'strength', d: 'back' }, '2026-12-09': { rest: true }, '2026-12-10': { p: 'hiit', d: 'h2' }, '2026-12-11': { p: 'strength', d: 's3' }, '2026-12-12': { rest: true }, '2026-12-13': { rest: true } };
+      Object.keys(SEED).forEach(function (k) { var c = CAL[k] || (CAL[k] = {}); if (!c.plan) c.plan = SEED[k]; });
+      saveCal(); localStorage.setItem('hcf_seed_w50', '1');
+    }
+  } catch (e) {}
   try { var tp0 = CAL[ymd(new Date())] && CAL[ymd(new Date())].plan; if (tp0 && !tp0.rest && PROGS[tp0.p] && PROGS[tp0.p].days[tp0.d]) useProg(tp0.p); } catch (e) {}
   if (S.gearOpen === undefined && window.innerWidth >= 1000) { S.gearOpen = true; S.planOpen = true; }
   el('editBtn').onclick = toggleEdit;
