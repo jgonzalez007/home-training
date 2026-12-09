@@ -1,5 +1,5 @@
 /* Home Training — offline cache */
-const CACHE = 'home-training-v21';
+const CACHE = 'home-training-v22';
 const ASSETS = [
   './',
   './index.html',
