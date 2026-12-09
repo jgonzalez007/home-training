@@ -212,7 +212,7 @@
   <div class="header">
     <h1>Home Training <button class="btn ghost" id="editBtn" style="vertical-align:middle;font-size:13px;padding:6px 12px">✏️ Edit</button> <button class="btn ghost" id="calBtn" onclick="openCal()" style="vertical-align:middle;font-size:13px;padding:6px 12px">📅 Calendar</button></h1>
     <p>Pick a program, a day, then a section. Timers beep at 3‑2‑1 (turn your volume on).</p>
-    <button class="btn ghost" id="updBtn" onclick="forceUpdate(this)" style="margin-top:8px;font-size:12px;padding:5px 12px">🔄 Update app</button> <span class="small">v17 · Dec 7</span> <a href="classic.html" class="small" style="margin-left:6px">Classic menu (backup)</a>
+    <button class="btn ghost" id="updBtn" onclick="forceUpdate(this)" style="margin-top:8px;font-size:12px;padding:5px 12px">🔄 Update app</button> <span class="small">v18 · Dec 8</span> <a href="classic.html" class="small" style="margin-left:6px">Classic menu (backup)</a>
   </div>
   <div class="progs" id="progs"></div>
   <div class="grpbar" id="grpbar"></div>
@@ -915,6 +915,20 @@ var EXTRA_DAYS = {
       CB('Landmine lateral lunge', 'C', 'Step wide, sit into the hip, push back to the middle.', '10 / side', 'same bar load as combo 1', 0, 'Go straight to: Sandbag good morning.'),
       CB('Sandbag good morning', 'C', 'Bag on the shoulders, soft knees, hinge flat, stand tall.', '12', '40 lb bag', 0, 'Go straight to: Calf raise.'),
       CB('Calf raise', 'C', 'Full stretch, rise onto the toes, hold 1 s.', '20', '20–30 lb each hand', 75, 'Then rest 75 s.', true)
+    ], wod: null, cooldown: cp(CD_GEN) },
+  xf7: { short: 'Back + Tri custom', title: 'Extras · Back + triceps — custom day', focus: 'Your combos · 2 combos + 2 supersets · back-to-back · 3 rounds · ~45 min',
+    warmup: cp(WU_GEN),
+    strength: [
+      CB('Trap bar deadlift', 'A', 'Chest up, push the floor away.', '8', 'work weight', 0, 'Go straight to: Bent-over barbell row.'),
+      CB('Bent-over barbell row', 'A', 'Hinge, elbows to the hips, squeeze the shoulder blades.', '10', 'Bar + 25–45 lb', 0, 'Go straight to: Landmine row.'),
+      CB('Landmine row', 'A', 'One arm at a time, pull to the ribs, 1 s squeeze.', '10 / side', '25–45 lb plate', 90, 'Then rest 90 s.', true),
+      CB('Landmine high row', 'B', 'Kneeling, pull high to low, elbows long, squeeze the lats.', '12', '25 lb plate', 0, 'Go straight to: Floor DB pullover.'),
+      CB('Floor DB pullover', 'B', 'Lie on the floor, arc the DB overhead slowly.', '12', '25–40 lb', 0, 'Go straight to: EZ bar curl.'),
+      CB('EZ bar curl', 'B', 'Elbows pinned, no swing, 2 s down.', '12', 'moderate', 90, 'Then rest 90 s.', true),
+      CB('EZ bar close-grip floor press', 'C', 'Superset: elbows close, press over the chest, straight into the kickbacks.', '10', 'EZ bar + 10–25 lb', 0, 'Go straight to: DB triceps kickback.'),
+      CB('DB triceps kickback', 'C', 'Superset: hinge, elbow pinned high, straighten back, squeeze.', '15 / side', '10–20 lb', 60, 'Then rest 60 s.', true),
+      CB('Sandbag upright carry', 'D', 'Finisher: bag tall at the chest, slow steady steps.', '40 steps', '40 lb bag', 0, 'Go straight to: Landmine triceps press-out.'),
+      CB('Landmine triceps press-out', 'D', 'Finisher: press the bar end out and down, lock the elbows.', '12', '10–25 lb plate', 60, 'Then rest 60 s.', true)
     ], wod: null, cooldown: cp(CD_GEN) }
 };
 
@@ -1114,12 +1128,12 @@ function initProgs() {
   STR_DAYS.legss = DAYS.legss; delete DAYS.legss;
   STR_DAYS.legss.short = 'Legs'; STR_DAYS.legss.title = 'Strength · Legs tri-sets'; STR_DAYS.legss.focus = '3 tri-sets · 3 rounds + sandbag finisher · ~50 min';
   STR_DAYS.legss.strength = LEG_TRI;
-  PROGS = { crossfit: { days: DAYS, order: DAY_ORDER }, hiit: { days: HIIT_DAYS, order: ['h1', 'h2', 'h3', 'h4'] }, strength: { days: STR_DAYS, order: ['chest', 'back', 'legss', 'shoulders', 's3'] }, combos: { days: COMBO_DAYS, order: ['cmb1', 'cchest', 'cback', 'cbi', 'ctri', 'clegs', 'csho', 'cglute'] }, extras: { days: EXTRA_DAYS, order: ['xch1', 'xch2', 'xbk1', 'xbb1', 'xbb2', 'xbt1', 'xbt2', 'xbt3', 'xl1', 'xl2', 'xg1', 'xc1', 'xf1', 'xf2', 'xf3', 'xf4', 'xf5', 'xf6'] }, yard: { days: YARD_DAYS, order: ['yd1', 'yd2', 'yd3', 'yd4', 'yd5', 'yd6', 'yd7', 'yd8', 'yd9', 'yd10', 'yd11', 'yd12'] }, complex: { days: COMPLEX_DAYS, order: ['cx1', 'cx2', 'cx3', 'cx4', 'cx5', 'cx6', 'cx7', 'cx8'] } };
+  PROGS = { crossfit: { days: DAYS, order: DAY_ORDER }, hiit: { days: HIIT_DAYS, order: ['h1', 'h2', 'h3', 'h4'] }, strength: { days: STR_DAYS, order: ['chest', 'back', 'legss', 'shoulders', 's3'] }, combos: { days: COMBO_DAYS, order: ['cmb1', 'cchest', 'cback', 'cbi', 'ctri', 'clegs', 'csho', 'cglute'] }, extras: { days: EXTRA_DAYS, order: ['xch1', 'xch2', 'xbk1', 'xbb1', 'xbb2', 'xbt1', 'xbt2', 'xbt3', 'xl1', 'xl2', 'xg1', 'xc1', 'xf1', 'xf2', 'xf3', 'xf4', 'xf5', 'xf6', 'xf7'] }, yard: { days: YARD_DAYS, order: ['yd1', 'yd2', 'yd3', 'yd4', 'yd5', 'yd6', 'yd7', 'yd8', 'yd9', 'yd10', 'yd11', 'yd12'] }, complex: { days: COMPLEX_DAYS, order: ['cx1', 'cx2', 'cx3', 'cx4', 'cx5', 'cx6', 'cx7', 'cx8'] } };
 }
 function useProg(p) { CUR = p; DAYS = PROGS[p].days; DAY_ORDER = PROGS[p].order; }
 // ---------- BODY BODY_GRPS, COUNTERS, FAVORITES, SEARCH (Quill, v17) ----------
 var BODY_GRPS = ['Legs', 'Back', 'Chest', 'Shoulders', 'Arms', 'Core', 'Full body'];
-var GRP_OVR = { tue: ['Chest', 'Shoulders', 'Arms'], thu: ['Full body'], fri: ['Back', 'Core'], sat: ['Full body'], h1: ['Full body'], h2: ['Full body'], h3: ['Full body'], h4: ['Full body'], s3: ['Full body'], cmb1: ['Chest', 'Arms'], xf3: ['Core'], xf4: ['Full body'], yd1: ['Chest', 'Arms'], yd2: ['Chest'], yd3: ['Chest', 'Arms'], yd10: ['Full body'], yd11: ['Chest', 'Core'], yd12: ['Full body'] };
+var GRP_OVR = { tue: ['Chest', 'Shoulders', 'Arms'], thu: ['Full body'], fri: ['Back', 'Core'], sat: ['Full body'], h1: ['Full body'], h2: ['Full body'], h3: ['Full body'], h4: ['Full body'], s3: ['Full body'], cmb1: ['Chest', 'Arms'], xf3: ['Core'], xf4: ['Full body'], xf7: ['Back', 'Arms'], yd1: ['Chest', 'Arms'], yd2: ['Chest'], yd3: ['Chest', 'Arms'], yd10: ['Full body'], yd11: ['Chest', 'Core'], yd12: ['Full body'] };
 function wGroups(p, k) {
   var D = PROGS[p] && PROGS[p].days[k]; if (!D) return ['Full body'];
   if (GRP_OVR[k] && (p !== 'complex')) return GRP_OVR[k];
@@ -2909,7 +2923,7 @@ function applyProg(v) {
       PROGS = o.progs;
       if ((o.strv || 0) < 4) PROGS.strength = def.strength;
       ['crossfit', 'hiit', 'strength', 'combos', 'extras', 'yard', 'complex'].forEach(function (p) { if (!PROGS[p] || !PROGS[p].order || !PROGS[p].order.length) PROGS[p] = def[p]; });
-      ['xf1', 'xf2', 'xf3', 'xf4', 'xf5', 'xf6'].forEach(function (k) { if (PROGS.extras && PROGS.extras.days && !PROGS.extras.days[k] && def.extras.days[k]) { PROGS.extras.days[k] = def.extras.days[k]; PROGS.extras.order.push(k); } });
+      ['xf1', 'xf2', 'xf3', 'xf4', 'xf5', 'xf6', 'xf7'].forEach(function (k) { if (PROGS.extras && PROGS.extras.days && !PROGS.extras.days[k] && def.extras.days[k]) { PROGS.extras.days[k] = def.extras.days[k]; PROGS.extras.order.push(k); } });
       useProg(PROGS[o.cur] ? o.cur : 'crossfit'); return true;
     }
     if (o && o.days && o.order && o.order.length) {
@@ -2939,6 +2953,13 @@ function loadHist(v) { try { if (v) HIST = typeof v === 'string' ? JSON.parse(v)
     var c7 = CAL['2026-12-07'] || (CAL['2026-12-07'] = {});
     c7.plan = { p: 'extras', d: 'xf6' };
     saveCal(); localStorage.setItem('hcf_seed_w50b', '1');
+  }
+} catch (e) {}
+try { // Quill: Dec 9 back + triceps custom (once; overrides the rest seed)
+  if (!localStorage.getItem('hcf_seed_w50c')) {
+    var c9 = CAL['2026-12-09'] || (CAL['2026-12-09'] = {});
+    c9.plan = { p: 'extras', d: 'xf7' };
+    saveCal(); localStorage.setItem('hcf_seed_w50c', '1');
   }
 } catch (e) {}
 try { // Quill plan: week of 2026-12-07 (seeded once; later edits in the calendar are kept)
