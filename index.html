@@ -212,7 +212,7 @@
   <div class="header">
     <h1>Home Training <button class="btn ghost" id="editBtn" style="vertical-align:middle;font-size:13px;padding:6px 12px">✏️ Edit</button> <button class="btn ghost" id="calBtn" onclick="openCal()" style="vertical-align:middle;font-size:13px;padding:6px 12px">📅 Calendar</button></h1>
     <p>Pick a program, a day, then a section. Timers beep at 3‑2‑1 (turn your volume on).</p>
-    <button class="btn ghost" id="updBtn" onclick="forceUpdate(this)" style="margin-top:8px;font-size:12px;padding:5px 12px">🔄 Update app</button> <span class="small">v18 · Dec 8</span> <a href="classic.html" class="small" style="margin-left:6px">Classic menu (backup)</a>
+    <button class="btn ghost" id="updBtn" onclick="forceUpdate(this)" style="margin-top:8px;font-size:12px;padding:5px 12px">🔄 Update app</button> <span class="small">v19 · Dec 9</span> <a href="classic.html" class="small" style="margin-left:6px">Classic menu (backup)</a>
   </div>
   <div class="progs" id="progs"></div>
   <div class="grpbar" id="grpbar"></div>
@@ -1248,7 +1248,7 @@ function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&
 function el(id) { return document.getElementById(id); }
 
 // ---------- STATE ----------
-var S = { day: null, tab: 'warmup', sess: 0, sessOn: false, done: {}, log: {} };
+var S = { day: null, tab: 'strength', sess: 0, sessOn: false, done: {}, log: {} };
 var loop = null;       // per-section interval
 var runner = null;     // per-section state
 
@@ -1384,7 +1384,7 @@ function liftGroups(L) {
 }
 function planFor(d) {
   var sec = [];
-  if ((d.warmup || []).length) sec.push({ t: '🔥 Warm-up', groups: [{ items: d.warmup.map(function (m) { return [m.n, m.d || '', fmt(m.t)]; }) }] });
+  /* warm-up hidden by request 2026-12-08 */
   var L = d.strength || [];
   if (L.length) {
     var groups = liftGroups(L).map(function (G) {
@@ -1431,10 +1431,10 @@ function selectDay(k) {
     stopLoop(); S.day = k; freshDayState(); if (PROGS && PROGS[CUR]) PROGS[CUR].last = k;
   el('sessClock').textContent = '00:00'; el('sessBtn').textContent = 'Start';
   el('dayName').textContent = DAYS[k].title; el('dayFocus').textContent = DAYS[k].focus;
-  renderGroups(); renderDays(); selectTab('warmup'); renderCalBar();
+  renderGroups(); renderDays(); selectTab(tabList()[0][0]); renderCalBar();
 }
 function tabList() {
-  var d = DAYS[S.day], t = [['warmup', '🔥 Warm-up']];
+  var d = DAYS[S.day], t = [];
   if ((d.strength && d.strength.length) || EDIT) t.push(['strength', '🏋️ Strength']);
   if (d.wod || EDIT) t.push(['wod', PROG_META[CUR][2]]);
   t.push(['cooldown', '🧘 Cool-down'], ['summary', '📋 Summary']);
@@ -2802,7 +2802,7 @@ function toggleEdit() {
   el('editBtn').className = EDIT ? 'btn green' : 'btn ghost';
   renderDays();
   var ok = tabList().map(function (x) { return x[0]; });
-  selectTab(ok.indexOf(S.tab) >= 0 ? S.tab : 'warmup');
+  selectTab(ok.indexOf(S.tab) >= 0 ? S.tab : ok[0]);
 }
 
 
