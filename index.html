@@ -212,7 +212,7 @@
   <div class="header">
     <h1>Home Training <button class="btn ghost" id="editBtn" style="vertical-align:middle;font-size:13px;padding:6px 12px">✏️ Edit</button> <button class="btn ghost" id="calBtn" onclick="openCal()" style="vertical-align:middle;font-size:13px;padding:6px 12px">📅 Calendar</button></h1>
     <p>Pick a program, a day, then a section. Timers beep at 3‑2‑1 (turn your volume on).</p>
-    <button class="btn ghost" id="updBtn" onclick="forceUpdate(this)" style="margin-top:8px;font-size:12px;padding:5px 12px">🔄 Update app</button> <span class="small">v19 · Dec 9</span> <a href="classic.html" class="small" style="margin-left:6px">Classic menu (backup)</a>
+    <button class="btn ghost" id="updBtn" onclick="forceUpdate(this)" style="margin-top:8px;font-size:12px;padding:5px 12px">🔄 Update app</button> <span class="small">v20 · Dec 8</span> <a href="classic.html" class="small" style="margin-left:6px">Classic menu (backup)</a>
   </div>
   <div class="progs" id="progs"></div>
   <div class="grpbar" id="grpbar"></div>
@@ -1143,7 +1143,7 @@ function wGroups(p, k) {
   if (/\bback\b|\bpull\b/.test(t)) g.push('Back');
   if (/chest|bench|push/.test(t)) g.push('Chest');
   if (/shoulder|trap/.test(t)) g.push('Shoulders');
-  if (/bicep|tricep|\barms?\b|\bbi\b|\btri\b/.test(t)) g.push('Arms');
+  if (/bicep|tricep|\barms?\b|\bbi\b|\btri\b(?![\s-]*sets?)/.test(t)) g.push('Arms');
   if (/\bcore\b|\babs\b|grindpa/.test(t)) g.push('Core');
   return g.length ? g : ['Full body'];
 }
