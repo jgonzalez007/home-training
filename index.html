@@ -215,7 +215,7 @@
   <div class="header">
     <h1>Home Training <button class="btn ghost" id="editBtn" style="vertical-align:middle;font-size:13px;padding:6px 12px">✏️ Edit</button> <button class="btn ghost" id="calBtn" onclick="openCal()" style="vertical-align:middle;font-size:13px;padding:6px 12px">📅 Calendar</button></h1>
     <p>Pick a program, a day, then a section. Timers beep at 3‑2‑1 (turn your volume on).</p>
-    <button class="btn ghost" id="updBtn" onclick="forceUpdate(this)" style="margin-top:8px;font-size:12px;padding:5px 12px">🔄 Update app</button> <span class="small">v23 · Dec 9</span> <a href="classic.html" class="small" style="margin-left:6px">Classic menu (backup)</a>
+    <button class="btn ghost" id="updBtn" onclick="forceUpdate(this)" style="margin-top:8px;font-size:12px;padding:5px 12px">🔄 Update app</button> <span class="small">v24 · Dec 13</span> <a href="classic.html" class="small" style="margin-left:6px">Classic menu (backup)</a>
   </div>
   <div class="progs" id="progs"></div>
   <div class="grpbar" id="grpbar"></div>
@@ -3047,6 +3047,13 @@ try { // Quill: Dec 11 core + dynamic custom (once; overrides the strength seed)
     var c11 = CAL['2026-12-11'] || (CAL['2026-12-11'] = {});
     c11.plan = { p: 'extras', d: 'xf9' };
     saveCal(); localStorage.setItem('hcf_seed_w50e', '1');
+  }
+} catch (e) {}
+try { // Quill: Dec 14 legs custom (week of Dec 14, seeded once)
+  if (!localStorage.getItem('hcf_seed_w50f')) {
+    var c14 = CAL['2026-12-14'] || (CAL['2026-12-14'] = {});
+    c14.plan = { p: 'extras', d: 'xf6' };
+    saveCal(); localStorage.setItem('hcf_seed_w50f', '1');
   }
 } catch (e) {}
 try { // Quill plan: week of 2026-12-07 (seeded once; later edits in the calendar are kept)
